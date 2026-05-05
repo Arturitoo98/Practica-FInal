@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SkySpace - Marketplace P2P Premium</title>
+  
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-1: #081120; --bg-2: #0f1d36;
+      --surface: rgba(255, 255, 255, 0.92);
+      --primary: #33c3ff; --primary-dark: #1188ff; --secondary: #7c5cff;
+      --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+      --text-main: #0f172a; --text-soft: #64748b; --text-white: #f8fbff;
+      --shadow-1: 0 12px 30px rgba(8, 17, 32, 0.08);
+      --font-body: 'Satoshi', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; min-height: 100%; font-family: var(--font-body);
+      background: #e2e8f0; display: flex; align-items: center; justify-content: center;
+      -webkit-font-smoothing: antialiased; transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* CARCASA IPHONE SIN CÁMARA (APROVECHANDO TODO EL ESPACIO) */
+    .iphone-mockup {
+      width: 390px; height: 844px; background: #000; border-radius: 50px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 0 0 12px #0f172a;
+      position: relative; overflow: hidden; display: flex; flex-direction: column;
+      transform: translateZ(0); 
+    }
+
+    .app-shell {
+      width: 100%; height: 100%; position: relative; overflow: hidden;
+      background: radial-gradient(circle at top left, rgba(51, 195, 255, 0.15), transparent 28%), radial-gradient(circle at top right, rgba(124, 92, 255, 0.12), transparent 26%), linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      border-radius: 38px; display: flex; flex-direction: column; color: var(--text-main);
+    }
+
+    /* TOPBAR COMPACTA PARA SUBIR EL CONTENIDO */
+    .topbar { background: rgba(8, 17, 32, 0.72); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.08); padding-top: 1.5rem !important; padding-bottom: 0.8rem !important; z-index: 105; }
+    .navbar-brand { color: var(--text-white); font-weight: 800; display: flex; align-items: center; gap: 0.75rem; font-size: 1.2rem; }
+    .brand-logo { width: 36px; height: 36px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; flex-shrink: 0; }
+    .status-pill { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.1); color: #ffffff !important; border-radius: 999px; padding: 0.35rem 0.7rem; font-size: 0.7rem; font-weight: 700; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+    .app-main { padding: 0.5rem 1rem 1rem 1rem; padding-bottom: calc(6rem + env(safe-area-inset-bottom)); flex: 1; overflow-x: hidden; overflow-y: auto; scroll-behavior: smooth; position: relative; }
+    .app-main::-webkit-scrollbar { display: none; }
+    
+    .screen { display: none; animation: fadeUp 0.3s ease; }
+    .screen.active { display: block; }
+    
+    /* PANTALLA LOGIN */
+    .login-screen { position: absolute; inset: 0; z-index: 110; background: linear-gradient(180deg, #081120 0%, #0f1d36 100%); padding: 2rem; border-radius: inherit; }
+    .login-screen.active { display: flex !important; flex-direction: column; justify-content: center; }
+
+    .animated-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: url('https://images.unsplash.com/photo-1500835556837-99ac94a94552?auto=format&fit=crop&w=800&q=80'); background-size: cover; background-position: center; z-index: -1; opacity: 0.15; animation: panBg 35s linear infinite alternate; pointer-events: none; }
+    @keyframes panBg { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.15) translate(-3%, 3%); } }
+
+    .glass-card { background: var(--surface); border: 1px solid rgba(255,255,255,0.45); border-radius: 1.4rem; padding: 1rem; margin-bottom: 1rem; box-shadow: var(--shadow-1); }
+    .section-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 0.25rem; color: var(--text-main); }
+    
+    .form-control, .form-select { min-height: 52px; border-radius: 1rem; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(255,255,255,0.95); font-size: 0.95rem; color: var(--text-main); transition: border 0.3s; }
+    .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(51, 195, 255, 0.2); }
+    .form-control:invalid:not(:placeholder-shown) { border-color: var(--danger); box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.25); }
+    
+    .btn-primary-sky { border: none; color: white; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 55%, var(--secondary) 100%); border-radius: 1rem; font-weight: 800; min-height: 48px; transition: transform 0.1s; box-shadow: 0 4px 15px rgba(17, 136, 255, 0.2); }
+    .btn-primary-sky:active { transform: scale(0.97); }
+
+    /* FILTROS Y STORIES */
+    .quick-tags { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.2rem; scrollbar-width: none; }
+    .quick-tags::-webkit-scrollbar { display: none; }
+    .tag-btn { white-space: nowrap; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(255,255,255,0.9); border-radius: 999px; padding: 0.62rem 0.9rem; font-size: 0.82rem; font-weight: 700; color: #274261; transition: all 0.2s; }
+    .tag-btn.active { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border-color: transparent; }
+    
+    .story-circle { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(45deg, var(--primary), var(--secondary)); padding: 2px; cursor: pointer; transition: transform 0.2s; display: inline-block; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .story-circle:active { transform: scale(0.9); }
+    .story-circle-inner { width: 100%; height: 100%; border-radius: 50%; background-size: cover; background-position: center; border: 2px solid var(--surface); }
+    .story-wrapper { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.2rem; scrollbar-width: none; }
+
+    /* DEMANDA BAR */
+    .demand-bar-container { background: var(--surface); padding: 0.8rem; border-radius: 1rem; margin-bottom: 1rem; border: 1px solid rgba(148, 163, 184, 0.2); box-shadow: 0 4px 10px rgba(0,0,0,0.02);}
+    .demand-bar { height: 8px; border-radius: 99px; display: flex; overflow: hidden; margin-top: 0.4rem; background: rgba(0,0,0,0.05); }
+    .demand-buyers { background: var(--primary); width: 72%; }
+    .demand-sellers { background: var(--warning); width: 28%; }
+
+    /* TARJETAS VENDEDORES PRO & KYC */
+    .seller-card-minimal { background: var(--surface); border-radius: 1.2rem; padding: 1rem 1.2rem; margin-bottom: 0.8rem; border: 1px solid rgba(148, 163, 184, 0.25); box-shadow: 0 4px 12px rgba(0,0,0,0.04); position: relative; overflow: hidden;}
+    .seller-card-minimal.pro-seller::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--warning), #fde047); }
+    .avatar-sm { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; color: white; flex-shrink: 0; background: linear-gradient(135deg, var(--primary-dark), var(--secondary)); overflow: hidden; border: 1px solid rgba(0,0,0,0.05); }
+    .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+    
+    .kyc-badge { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; background: var(--success); color: white; border-radius: 50%; font-size: 0.5rem; margin-left: 4px; animation: pulseKyc 2s infinite; }
+    @keyframes pulseKyc { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); } 70% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+
+    .trust-badge { font-size: 0.65rem; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 800; display: inline-block; margin-top: 4px;}
+    .trust-vet { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+    .trust-new { background: rgba(245,158,11,0.1); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+    .trust-top { background: rgba(51,195,255,0.1); color: var(--primary-dark); border: 1px solid rgba(51,195,255,0.3); }
+    
+    .price-container { transition: all 0.3s ease; }
+    .price-pulsing { animation: pricePulse 0.8s ease-in-out; }
+    @keyframes pricePulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); color: var(--success); text-shadow: 0 0 10px rgba(16,185,129,0.4); } 100% { transform: scale(1); } }
+
+    .data-grid { background: rgba(241, 245, 249, 0.8); border-radius: 0.8rem; padding: 0.7rem; margin-bottom: 0.5rem; border: 1px solid rgba(148, 163, 184, 0.1); }
+    .data-col { text-align: center; font-size: 0.75rem; }
+    .data-col strong { display: block; font-size: 0.85rem; color: var(--text-main); margin-bottom: 0.1rem; }
+    .data-col span { color: var(--text-soft); font-weight: 500; }
+
+    /* IA BANNER & SOCIAL PROOF TICKER */
+    .ai-banner { background: linear-gradient(90deg, #f0f9ff, #e0f2fe); border: 1px solid #bae6fd; border-radius: 0.8rem; padding: 0.75rem; font-size: 0.85rem; color: #0284c7; display: flex; align-items: center; gap: 0.6rem; margin-top: 1rem; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.1);}
+    .social-ticker { position: absolute; top: 1rem; left: 1rem; right: 1rem; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 0.6rem 1rem; border-radius: 1rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 700; color: #1e293b; box-shadow: 0 4px 20px rgba(0,0,0,0.1); z-index: 100; animation: slideDown 0.5s ease-out forwards, fadeOut 0.5s 4.5s forwards; opacity: 0; border: 1px solid rgba(0,0,0,0.05);}
+    @keyframes slideDown { 0% { transform: translateY(-20px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeOut { 100% { opacity: 0; pointer-events: none; } }
+
+    /* BOARDING PASS & MAPA ANIMADO */
+    .boarding-pass { background: #fff; border-radius: 1.4rem; overflow: hidden; position: relative; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.05); margin-bottom: 1.5rem; }
+    .bp-top { padding: 1rem 1.2rem; border-bottom: 2px dashed rgba(0,0,0,0.1); position: relative; background: linear-gradient(135deg, #f8fafc, #f1f5f9); }
+    .bp-top::before, .bp-top::after { content: ''; position: absolute; bottom: -10px; width: 20px; height: 20px; background: var(--bg-1); border-radius: 50%; z-index: 2; }
+    .bp-top::before { left: -10px; } .bp-top::after { right: -10px; }
+    .bp-middle { padding: 1.5rem 1.2rem; background: #fff; position: relative;}
+    .bp-bottom { padding: 0.8rem 1.2rem; background: rgba(0,0,0,0.02); border-top: 1px solid rgba(0,0,0,0.05); }
+    .barcode { width: 80px; height: 25px; background: repeating-linear-gradient(90deg, #0f172a 0, #0f172a 2px, transparent 2px, transparent 4px, #0f172a 4px, #0f172a 5px, transparent 5px, transparent 8px, #0f172a 8px, #0f172a 12px, transparent 12px, transparent 14px); opacity: 0.7;}
+    
+    .flight-path { position: absolute; top: 50%; left: 25%; right: 25%; height: 50px; transform: translateY(-50%); z-index: 1; pointer-events: none;}
+    .path-line { stroke-dasharray: 6, 6; animation: dashAnim 20s linear infinite; }
+    .plane-icon { font-size: 1.2rem; text-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    @keyframes dashAnim { to { stroke-dashoffset: -100; } }
+    .blinking-red { color: var(--danger) !important; animation: blinkRed 1.5s infinite; }
+    @keyframes blinkRed { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    /* STEPPER TRANSACCION */
+    .stepper-wrap { position: relative; display: flex; justify-content: space-between; margin-top: 1rem; margin-bottom: 0.5rem; padding: 0 10px; }
+    .stepper-line { position: absolute; top: 10px; left: 15%; right: 15%; height: 2px; background: rgba(148, 163, 184, 0.3); z-index: 1; }
+    .stepper-step { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .stepper-dot { width: 22px; height: 22px; border-radius: 50%; background: #e2e8f0; border: 2px solid white; display:flex; align-items:center; justify-content:center; font-size:0.6rem; color:transparent; transition: all 0.3s ease; font-weight: bold;}
+    .stepper-step.active .stepper-dot { background: var(--primary); color:white; border-color: rgba(51, 195, 255, 0.3); box-shadow: 0 0 10px rgba(51, 195, 255, 0.5);}
+    .stepper-step.completed .stepper-dot { background: var(--success); color:white; border-color: white;}
+    .stepper-label { font-size: 0.55rem; font-weight: 800; color: var(--text-soft); text-transform: uppercase; text-align: center; width: 40px;}
+
+    /* RATING STARS Y 2FA */
+    .stars-rating { font-size: 2.5rem; color: #cbd5e1; display:flex; justify-content:center; gap:0.5rem; cursor:pointer;}
+    .stars-rating span { transition: color 0.2s, transform 0.2s; }
+    .stars-rating span:active { transform: scale(0.8); }
+    .stars-rating span.active { color: var(--warning); text-shadow: 0 0 10px rgba(245, 158, 11, 0.4); }
+
+    .twofa-inputs { display: flex; gap: 0.4rem; justify-content: center; margin: 1.5rem 0; }
+    .twofa-input { width: 40px; height: 50px; font-size: 1.5rem; text-align: center; border-radius: 0.5rem; border: 1px solid rgba(0,0,0,0.2); font-weight: 900; background: rgba(0,0,0,0.02); color: var(--text-main);}
+    .twofa-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(51, 195, 255, 0.2); background: white;}
+
+    .fire-anim { display: inline-block; animation: burn 1s alternate infinite; }
+    @keyframes burn { 0% { transform: scale(1) translateY(0); filter: hue-rotate(0deg); } 100% { transform: scale(1.2) translateY(-2px); filter: hue-rotate(-15deg); } }
+
+    /* FINTECH Y ESTIMADOR */
+    .fee-breakdown { background: rgba(241, 245, 249, 0.8); border: 1px dashed rgba(148, 163, 184, 0.4); border-radius: 0.8rem; padding: 0.75rem; margin-bottom: 1rem; font-size: 0.8rem; text-align: left;}
+    .fee-row { display: flex; justify-content: space-between; margin-bottom: 0.2rem; color: var(--text-soft); }
+    .fee-total { display: flex; justify-content: space-between; font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid rgba(0,0,0,0.1); }
+    .form-range::-webkit-slider-thumb { background: var(--primary); }
+
+    /* DESTINOS */
+    .destinations-scroll { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; scrollbar-width: none; margin-top: 0.5rem; scroll-snap-type: x mandatory; }
+    .destinations-scroll::-webkit-scrollbar { display: none; }
+    .destination-card { scroll-snap-align: start; min-width: 150px; height: 160px; border-radius: 1rem; background-size: cover; background-position: center; position: relative; overflow: hidden; box-shadow: var(--shadow-1); flex-shrink: 0; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); }
+    .destination-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%); display: flex; flex-direction: column; justify-content: flex-end; padding: 0.8rem; }
+
+    /* WALLET CREDIBLE Y ESCROW */
+    .wallet-card { background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 1.2rem; padding: 1.5rem; color: white; margin-bottom: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.2); position: relative; overflow: hidden;}
+    .wallet-card::after { content:''; position: absolute; top:-50%; right:-20%; width:200px; height:200px; background:radial-gradient(circle, rgba(51, 195, 255, 0.2), transparent 70%); border-radius:50%; }
+    .wallet-balance { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.02em; margin: 0; }
+    .transaction-item { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); cursor: pointer; }
+
+    .back-link { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; color: rgba(255, 255, 255, 0.8); margin-bottom: 1rem; font-weight: 700; font-size: 0.95rem; transition: color 0.2s, opacity 0.2s; }
+    .back-link:hover, .back-link:active { color: white; opacity: 0.8; }
+
+    .bottom-bar { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; background: rgba(8, 17, 32, 0.92); backdrop-filter: blur(18px); border-radius: 1.5rem; padding: 0.8rem; display: flex; justify-content: space-around; z-index: 100; transition: transform 0.3s; }
+    .nav-mini { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; color: rgba(255,255,255,0.5); font-size: 0.72rem; font-weight: 700; background: transparent; border: none; }
+    .nav-mini.active { color: white; }
+
+    /* ONBOARDING PREMIUM */
+    .onboarding-overlay { position: absolute; inset: 0; background: #0f172a; z-index: 200; display: flex; flex-direction: column; color: white; transition: opacity 0.5s ease; border-radius: inherit; }
+    .onboarding-overlay.hidden { opacity: 0; pointer-events: none; }
+    .obs-slide { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem; animation: fadeUp 0.5s ease; }
+    .obs-slide.active { display: flex; }
+    .obs-icon { font-size: 5rem; margin-bottom: 2rem; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .obs-dots { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 2rem; }
+    .obs-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: 0.3s; }
+    .obs-dot.active { background: var(--primary); width: 20px; border-radius: 10px;}
+
+    /* PANTALLA MATCHING (LOADER) */
+    .matching-screen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; position: relative;}
+    .matching-screen.active { display: flex; animation: fadeUp 0.3s ease; }
+
+    /* MODALES ESTRICTAMENTE DENTRO DEL MÓVIL */
+    .modal { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: inherit; z-index: 1055; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+    .modal.show { display: flex !important; align-items: center; justify-content: center; padding: 0 !important; }
+    .modal-backdrop { display: none !important; }
+    .modal-dialog { margin: auto !important; width: 92%; max-width: 350px; }
+    
+    .custom-modal .modal-content { border-radius: 1.5rem; border: none; }
+    .toast-container { position: absolute !important; top: 1.5rem !important; left: 50% !important; transform: translateX(-50%) !important; width: 90%; max-width: 350px; z-index: 1060; }
+    .custom-toast { background: var(--success); color: white; border-radius: 1rem; font-weight: 600; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4); transition: background-color 0.3s; width: 100%; }
+    
+    .chat-list-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(255,255,255,0.95); border-radius: 1rem; margin-bottom: 0.5rem; border: 1px solid rgba(148, 163, 184, 0.2); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+    .chat-bubble { max-width: 80%; padding: 0.8rem 1rem; border-radius: 1.2rem; margin-bottom: 0.5rem; font-size: 0.95rem; clear: both; animation: fadeUp 0.2s ease; word-wrap: break-word;}
+    .chat-bubble.sent { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border-bottom-right-radius: 0.2rem; float: right; }
+    .chat-bubble.received { background: white; color: var(--text-main); border-bottom-left-radius: 0.2rem; float: left; box-shadow: var(--shadow-1); border: 1px solid rgba(148, 163, 184, 0.16); }
+    .chat-container { display: flex; flex-direction: column; padding-bottom: 90px; }
+    .chat-input-area { position: absolute; bottom: 0; left: 0; right: 0; padding: 1rem; background: rgba(8, 17, 32, 0.85); backdrop-filter: blur(15px); border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 0.5rem; z-index: 105; }
+    .d-none-force { display: none !important; }
+
+    /* NOTIF PANEL */
+    .notif-panel { position: absolute; top: 90px; right: 15px; width: 300px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 1000; border: 1px solid rgba(0,0,0,0.05); display: none; flex-direction: column; overflow: hidden; transform: translateY(-10px); opacity: 0; transition: all 0.2s ease; }
+    .notif-panel.active { display: flex; transform: translateY(0); opacity: 1; }
+    .notif-item { padding: 1rem; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.85rem; display: flex; gap: 0.7rem; align-items: flex-start; cursor: pointer; transition: background 0.2s;}
+    .notif-item:hover { background: rgba(0,0,0,0.02); }
+
+    /* ==================================================================== */
+    /* MODO OSCURO TOTALMENTE CORREGIDO */
+    /* ==================================================================== */
+    body.dark-mode { --bg-1: #020617; --bg-2: #0f172a; --surface: rgba(15, 23, 42, 0.95); --text-main: #f8fafc; --text-soft: #94a3b8; }
+    
+    body.dark-mode .text-dark, 
+    body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, 
+    body.dark-mode h4, body.dark-mode h5, body.dark-mode h6,
+    body.dark-mode .modal-title, body.dark-mode strong { color: #f8fafc !important; }
+    
+    body.dark-mode .text-secondary { color: #cbd5e1 !important; }
+    body.dark-mode .text-muted, body.dark-mode p, body.dark-mode span, body.dark-mode small { color: #94a3b8; }
+    
+    body.dark-mode span.text-primary, body.dark-mode span.text-success, body.dark-mode span.text-warning, body.dark-mode span.text-danger, body.dark-mode small.text-success { color: inherit; }
+    body.dark-mode .nav-mini span { color: inherit; }
+    body.dark-mode .story-name { color: #fff !important; }
+
+    body.dark-mode .bg-light { background-color: #1e293b !important; border-color: rgba(255,255,255,0.1) !important; color: #f8fafc !important; }
+    body.dark-mode .border-end, body.dark-mode .border-start, body.dark-mode .border-light, body.dark-mode .border { border-color: rgba(255,255,255,0.1) !important; }
+    
+    body.dark-mode .glass-card, body.dark-mode .seller-card-minimal, body.dark-mode .demand-bar-container { border-color: rgba(255,255,255,0.1); background: rgba(30, 41, 59, 0.95); }
+    
+    body.dark-mode .form-control, body.dark-mode .form-select, body.dark-mode .twofa-input { background: rgba(15, 23, 42, 0.95) !important; color: white !important; border-color: rgba(255,255,255,0.2) !important; }
+    body.dark-mode .form-control::placeholder { color: #64748b !important; }
+    
+    body.dark-mode .data-grid, body.dark-mode .chat-list-item, body.dark-mode .fee-breakdown { background: rgba(15, 23, 42, 0.8); border-color: rgba(255,255,255,0.1); }
+    
+    body.dark-mode .custom-modal .modal-content { background: #1e293b; color: #f8fafc; border: 1px solid rgba(255,255,255,0.1); }
+    body.dark-mode .custom-modal .modal-header, body.dark-mode .fee-total { border-color: rgba(255,255,255,0.1); }
+    body.dark-mode .btn-light { background: #334155 !important; color: white !important; border-color: #475569 !important; }
+    
+    body.dark-mode .animated-bg { opacity: 0.05; }
+    body.dark-mode .story-circle-inner { border-color: rgba(30, 41, 59, 0.95); }
+    body.dark-mode .tag-btn { background: rgba(30, 41, 59, 0.8); color: #e2e8f0; border-color: rgba(255,255,255,0.2); }
+    body.dark-mode .ai-banner { background: rgba(2, 132, 199, 0.1); border-color: rgba(2, 132, 199, 0.3); color: #7dd3fc; }
+    body.dark-mode .social-ticker { background: rgba(30, 41, 59, 0.95); color: white; border: 1px solid rgba(255,255,255,0.1); }
+    
+    body.dark-mode .boarding-pass { background: #1e293b; border-color: rgba(255,255,255,0.1); box-shadow: none; }
+    body.dark-mode .bp-top { background: #0f172a; border-color: rgba(255,255,255,0.1); }
+    body.dark-mode .bp-top::before, body.dark-mode .bp-top::after { background: var(--bg-1); }
+    body.dark-mode .bp-middle { background: #1e293b; }
+    body.dark-mode .bp-bottom { background: #0f172a; border-color: rgba(255,255,255,0.1); }
+    body.dark-mode .barcode { filter: invert(1); }
+    body.dark-mode .notif-panel { background: rgba(30, 41, 59, 0.95); border-color: rgba(255,255,255,0.1); color: white; }
+    body.dark-mode .notif-item { border-bottom-color: rgba(255,255,255,0.1); }
+    body.dark-mode .stepper-line { background: rgba(255,255,255,0.1); }
+    body.dark-mode .stepper-dot { border-color: #1e293b; }
+
+    /* OVERLAYS GLOBALES Y ANIMACIONES */
+    .central-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px); z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity 0.3s; border-radius: inherit; }
+    .central-overlay.active { opacity: 1; pointer-events: all; }
+    .central-icon { transform: scale(0); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-size: 4rem; margin-bottom: 1rem; }
+    .central-overlay.active .central-icon { transform: scale(1); }
+
+    .match-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.98); backdrop-filter: blur(10px); z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity 0.3s; border-radius: inherit;}
+    .match-overlay.active { opacity: 1; pointer-events: all; }
+    .match-avatars { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+    .avatar-lg { width: 80px; height: 80px; border-radius: 25px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary-dark), var(--secondary)); border: 3px solid white; transform: scale(0); overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 10;}
+    .avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+    .match-overlay.active .avatar-me { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .match-overlay.active .avatar-them { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s forwards; }
+    .match-overlay.active .match-icon { transform: scale(0); animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s forwards; font-size: 3rem; z-index: 10;}
+    .confetti { position: absolute; width: 10px; height: 10px; background: var(--primary); opacity: 0; animation: fall 3s ease-in forwards; z-index: 1; }
+    @keyframes fall { 0% { opacity: 1; transform: translateY(-100px) rotate(0deg); } 100% { opacity: 0; transform: translateY(800px) rotate(720deg); } }
+
+    /* RADAR AERONÁUTICO */
+    .radar-box { width: 220px; height: 220px; background: #0f172a; border-radius: 50%; position: relative; overflow: hidden; border: 4px solid var(--primary); margin: 0 auto; box-shadow: 0 0 20px rgba(51, 195, 255, 0.4); }
+    .radar-sweep-spin { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(51, 195, 255, 0.6)); transform-origin: 0% 50%; animation: spin 2s linear infinite; }
+    .radar-rings { position: absolute; inset: 0; background-image: radial-gradient(circle, transparent 30%, rgba(255,255,255,0.1) 31%, transparent 32%, transparent 60%, rgba(255,255,255,0.1) 61%, transparent 62%); }
+    .radar-center { width: 12px; height: 12px; background: var(--success); border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px var(--success); }
+    .radar-target { width: 14px; height: 14px; background: var(--primary); border-radius: 50%; position: absolute; top: 30%; right: 30%; box-shadow: 0 0 15px var(--primary); animation: blink 1s infinite alternate; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes blink { 0% { opacity: 0.3; } 100% { opacity: 1; transform: scale(1.2); } }
+    @keyframes popIn { 100% { transform: scale(1); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 400px) {
+       .iphone-mockup { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; border: none; transform: none; }
+       .app-shell { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="iphone-mockup">
+    <!-- El Notch ha sido eliminado visual y funcionalmente -->
+    <div class="app-shell">
+      
+      <!-- PANTALLA LOGIN -->
+      <section id="screen-login" class="screen login-screen">
+        <div class="text-center mb-5">
+           <div class="brand-logo mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.8L12 4L20 13.8"/><path d="M7 13.8H17"/><path d="M9.4 18.8H14.6"/></svg>
+           </div>
+           <h1 class="text-white fw-bold display-4 mb-1">SkySpace</h1>
+           <p class="text-white-50" id="authSubtitle">El marketplace P2P de equipaje</p>
+        </div>
+        <form onsubmit="window.hacerLogin(); return false;">
+           <div class="mb-3 text-start d-none" id="nameInputContainer">
+              <label class="form-label text-white-50 ms-1 mb-1">Nombre completo</label>
+              <input type="text" class="form-control border-secondary text-white" style="background: rgba(255,255,255,0.05);" placeholder="Tu nombre">
+           </div>
+           <div class="mb-3 text-start">
+              <label class="form-label text-white-50 ms-1 mb-1">Email</label>
+              <input type="email" class="form-control border-secondary text-white" style="background: rgba(255,255,255,0.05);" value="justin@skyspace.app" required>
+           </div>
+           <div class="mb-4 text-start">
+              <label class="form-label text-white-50 ms-1 mb-1">Contraseña</label>
+              <input type="password" class="form-control border-secondary text-white" style="background: rgba(255,255,255,0.05);" value="123456" required>
+           </div>
+           <button type="submit" class="btn btn-primary-sky w-100 rounded-pill mb-3 fs-5 py-2 fw-bold" id="authSubmitBtn">Iniciar Sesión</button>
+           <button type="button" class="btn btn-outline-light text-white w-100 rounded-pill border-white border-opacity-25 py-2 fw-bold" id="authToggleBtn" onclick="window.toggleAuthMode()">Crear cuenta</button>
+        </form>
+      </section>
+
+      <!-- ONBOARDING PREMIUM -->
+      <div id="onboardingOverlay" class="onboarding-overlay" style="display: none;">
+        <div class="obs-slide active" id="obs1">
+          <div class="obs-icon">🌍</div>
+          <h1 class="fw-bold mb-3 text-white">Bienvenido a SkySpace</h1>
+          <p class="text-white-50 px-3">El primer marketplace P2P para rentabilizar el espacio libre en tu equipaje. Sin intermediarios.</p>
+        </div>
+        <div class="obs-slide" id="obs2">
+          <div class="obs-icon">🤝</div>
+          <h1 class="fw-bold mb-3 text-white">Conecta y Ayuda</h1>
+          <p class="text-white-50 px-3">Encuentra a pasajeros de tu mismo vuelo dispuestos a transportar tus paquetes de forma segura con verificación KYC.</p>
+        </div>
+        <div class="obs-slide" id="obs3">
+          <div class="obs-icon">🔒</div>
+          <h1 class="fw-bold mb-3 text-white">Garantía Escrow</h1>
+          <p class="text-white-50 px-3">El dinero queda retenido en nuestra billetera en garantía hasta que el intercambio se confirme mediante código QR.</p>
+        </div>
+        <div class="mt-auto p-4 w-100 pb-5">
+          <div class="obs-dots" id="obsDots">
+            <div class="obs-dot active"></div><div class="obs-dot"></div><div class="obs-dot"></div>
+          </div>
+          <button class="btn btn-primary-sky w-100 rounded-pill fw-bold" onclick="window.nextOnboardingSlide()" id="obsBtn">Siguiente</button>
+        </div>
+      </div>
+
+      <!-- OVERLAYS INTERACCIÓN -->
+      <div id="centralOverlay" class="central-overlay">
+         <div class="text-center px-4">
+            <div class="central-icon" id="centralOverlayIcon">✅</div>
+            <h2 class="text-white fw-bold mb-2" id="centralOverlayTitle">¡Hecho!</h2>
+            <p class="text-white-50" id="centralOverlayDesc">Operación completada.</p>
+         </div>
+      </div>
+      
+      <div id="matchOverlay" class="match-overlay">
+         <div id="confettiContainer" style="position: absolute; inset:0; overflow:hidden; z-index:1; pointer-events:none;"></div>
+         <div class="text-center position-relative" style="z-index: 10;">
+            <div class="match-avatars justify-content-center">
+               <div class="avatar-lg avatar-me shadow"><img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&q=80" alt="Me"></div>
+               <div class="match-icon">🤝</div>
+               <div class="avatar-lg avatar-them shadow" id="matchThemAvatar"></div>
+            </div>
+            <h2 class="text-white fw-bold mb-2" id="matchTitleOverlay">¡Acuerdo confirmado!</h2>
+            <p class="text-white-50" id="matchDescOverlay">Preparando tu chat seguro...</p>
+         </div>
+      </div>
+
+      <div class="toast-container">
+        <div id="dynamicToast" class="toast align-items-center custom-toast border-0" role="alert">
+          <div class="d-flex"><div class="toast-body d-flex align-items-center gap-2" id="toastContent"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>
+        </div>
+      </div>
+
+      <!-- WIDGET SOCIAL PROOF -->
+      <div class="social-ticker d-none" id="socialTicker">
+        <span class="fs-5">✈️</span> <span id="tickerText">Ana vendió 4kg en IB3155 · 48€</span>
+      </div>
+
+      <!-- PANEL NOTIFICACIONES PUSH -->
+      <div class="notif-panel" id="notifPanel">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light">
+           <h6 class="m-0 fw-bold text-dark">Notificaciones</h6>
+           <button class="btn-close btn-sm" onclick="document.getElementById('notifPanel').classList.remove('active')"></button>
+        </div>
+        <div class="notif-item" onclick="window.mostrarPantalla('solicitudes'); document.getElementById('notifPanel').classList.remove('active')">
+           <span class="fs-4">✅</span>
+           <div><strong class="d-block text-dark">Solicitud Aceptada</strong><span class="text-muted">Carlos Martín aceptó tu petición de 5kg.</span></div>
+        </div>
+        <div class="notif-item" onclick="window.mostrarPantalla('messages'); document.getElementById('notifPanel').classList.remove('active')">
+           <span class="fs-4">💬</span>
+           <div><strong class="d-block text-dark">Nuevo mensaje</strong><span class="text-muted">Elena: "Nos vemos en la puerta H12."</span></div>
+        </div>
+        <div class="notif-item bg-warning bg-opacity-10">
+           <span class="fs-4">⚠️</span>
+           <div><strong class="d-block text-dark">Alerta de Vuelo</strong><span class="text-muted">La puerta de embarque IB3155 ha cambiado.</span></div>
+        </div>
+      </div>
+
+      <header class="topbar sticky-top d-none" id="mainHeader">
+        <nav class="navbar navbar-expand px-3">
+          <div class="container-fluid px-0 d-flex align-items-center justify-content-between">
+            <a class="navbar-brand m-0 text-decoration-none" href="#" onclick="window.mostrarPantalla('search')">
+              <span class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.8L12 4L20 13.8"/><path d="M7 13.8H17"/><path d="M9.4 18.8H14.6"/></svg></span>
+              <span>SkySpace</span>
+            </a>
+            
+            <div class="d-flex align-items-center gap-3">
+              <button class="btn p-0 text-white position-relative" onclick="document.getElementById('notifPanel').classList.toggle('active')">
+                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                 <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+              </button>
+              <span class="status-pill text-white">Beta V16</span>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      <header class="topbar sticky-top d-none" id="chatHeader">
+        <nav class="navbar navbar-expand px-3">
+          <div class="container-fluid px-0 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+              <button class="btn text-white p-0 me-3" onclick="window.cerrarChat()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+              <div class="avatar-sm me-2 p-0 border-0 overflow-hidden" style="width:36px;height:36px;font-size:0.8rem;" id="chatHeaderAvatar"></div>
+              <div class="text-white"><h6 class="m-0 fw-bold" id="chatHeaderName">Nombre</h6><small class="text-white-50" style="font-size:0.7rem">En línea</small></div>
+            </div>
+            <div>
+              <button class="btn btn-sm btn-light rounded-circle p-2 me-1" onclick="window.abrirModalQR()" title="Código QR Identificación">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><rect x="7" y="7" width="3" height="3"></rect><rect x="14" y="7" width="3" height="3"></rect><rect x="7" y="14" width="3" height="3"></rect><rect x="14" y="14" width="3" height="3"></rect></svg>
+              </button>
+              <button class="btn btn-sm btn-primary rounded-circle p-2" onclick="window.abrirModalEncuentro()" aria-label="Punto de encuentro">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      <main class="app-main" id="main-container">
+        
+        <!-- PANTALLA DE MATCHING (LOADER SIMULADO) -->
+        <section id="screen-matching" class="matching-screen">
+          <div class="radar-box mx-auto mb-4" style="width:150px; height:150px; border-width: 2px;">
+             <div class="radar-rings"></div>
+             <div class="radar-sweep-spin"></div>
+             <div class="radar-center"></div>
+          </div>
+          <h3 class="fw-bold text-white mb-2">Buscando...</h3>
+          <p class="text-white-50" id="matchingText">Localizando pasajeros en vuelo IB3155</p>
+        </section>
+
+        <!-- PANTALLA 1: BUSCADOR -->
+        <section id="screen-search" class="screen">
+          <div class="animated-bg"></div>
+
+          <div class="px-2 pt-0 pb-1 mb-2 mt-0 text-center">
+            <h1 class="fs-3 fw-bold text-white mb-0">Viaja inteligente.</h1>
+            <p class="text-white-50 small m-0">Conecta con pasajeros de tu mismo vuelo.</p>
+          </div>
+
+          <div class="glass-card mb-2">
+            <form id="search-form" onsubmit="window.ejecutarBusqueda(); return false;">
+              <div class="mb-3">
+                <label for="flightInput" class="form-label text-dark">Número de vuelo</label>
+                <input type="text" id="flightInput" class="form-control fw-bold text-uppercase text-dark" placeholder="Ej. IB3155" pattern="^[a-zA-Z]{2,3}\s?\d{1,4}$" title="El vuelo debe ser de 2 o 3 letras seguidas de 1 a 4 números. Ej: IB3155" required autocomplete="off">
+              </div>
+              <div class="row g-3 mb-1">
+                <div class="col-6">
+                  <label for="routeSelect" class="form-label text-dark">Ruta</label>
+                  <select id="routeSelect" class="form-select text-dark" onchange="window.actualizarIAPrecio()">
+                    <option value="Madrid → París">Madrid → París</option>
+                    <option value="Madrid → Roma">Madrid → Roma</option>
+                    <option value="Madrid → Londres">Madrid → Londres</option>
+                    <option value="Madrid → Nueva York">Madrid → Nueva York</option>
+                    <option value="Barcelona → Berlín">Barcelona → Berlín</option>
+                    <option value="Bogotá → Madrid">Bogotá → Madrid</option>
+                    <option value="Buenos Aires → Miami">Buenos Aires → Miami</option>
+                    <option value="Ciudad de México → Madrid">CDMX → Madrid</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label for="needInput" class="form-label text-dark">Kilos (kg)</label>
+                  <input type="number" id="needInput" class="form-control text-dark fw-bold" placeholder="Ej. 3" min="1" max="50" value="3" required>
+                </div>
+              </div>
+              <!-- BANNER IA -->
+              <div class="ai-banner mb-3 mt-3" id="aiPriceSuggest">
+                <span class="fs-5">🤖</span> <span class="text-dark"><strong>IA sugiere:</strong> 12€/kg. Demanda media.</span>
+              </div>
+              <button type="submit" class="btn btn-primary-sky w-100">Buscar disponibilidad</button>
+            </form>
+          </div>
+
+          <div class="mt-4 mb-2 px-1">
+            <div class="d-flex justify-content-between align-items-center">
+              <h3 class="section-title text-white m-0">Rutas en tendencia</h3>
+              <span class="badge bg-danger rounded-pill px-2 py-1">🔥 Hot</span>
+            </div>
+            <div class="destinations-scroll" id="trendingRoutes">
+              <div class="destination-card" style="background-image: url('https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=300&q=80');" onclick="window.seleccionarTendencia('Madrid → París', 'AF1024')">
+                <div class="destination-overlay"><h4 class="text-white fw-bold mb-0 fs-5">París</h4><small class="text-white-50 fw-bold">~ 9€ / kg</small></div>
+              </div>
+              <div class="destination-card" style="background-image: url('https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=300&q=80');" onclick="window.seleccionarTendencia('Madrid → Roma', 'RY882')">
+                <div class="destination-overlay"><h4 class="text-white fw-bold mb-0 fs-5">Roma</h4><small class="text-white-50 fw-bold">~ 11€ / kg</small></div>
+              </div>
+              <div class="destination-card" style="background-image: url('https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=300&q=80');" onclick="window.seleccionarTendencia('Madrid → Londres', 'BA456')">
+                <div class="destination-overlay"><h4 class="text-white fw-bold mb-0 fs-5">Londres</h4><small class="text-white-50 fw-bold">~ 15€ / kg</small></div>
+              </div>
+              <div class="destination-card" style="background-image: url('https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=300&q=80');" onclick="window.seleccionarTendencia('Madrid → Nueva York', 'UX101')">
+                <div class="destination-overlay"><h4 class="text-white fw-bold mb-0 fs-5">Nueva York</h4><small class="text-white-50 fw-bold">~ 20€ / kg</small></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANTALLA 2: RESULTADOS -->
+        <section id="screen-results" class="screen">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+             <a href="#" class="back-link mb-0" onclick="event.preventDefault(); window.mostrarPantalla('search');">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18L9 12L15 6"/></svg> Volver al buscador
+             </a>
+             <button class="btn btn-sm btn-outline-light text-white rounded-pill fw-bold" id="btnCompare" onclick="window.toggleCompareMode()">⚖️ Comparar</button>
+          </div>
+          
+          <div class="boarding-pass">
+            <div class="bp-top d-flex justify-content-between align-items-center">
+              <div><small class="text-uppercase text-muted fw-bold" style="font-size:0.65rem;">Vuelo Seleccionado</small><h3 class="fw-bold mb-0 text-dark" id="bp-flight">IB3155</h3></div>
+              <div class="text-end text-center">
+                 <span id="flightStatusBadge" class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 mb-1"><span class="me-1">●</span>En hora</span>
+                 <small class="d-block fw-bold live-countdown" style="font-size:0.65rem; color: var(--text-main);">Boarding: 00:45:12</small>
+              </div>
+            </div>
+            <div class="bp-middle">
+              <svg class="flight-path" viewBox="0 0 100 40" preserveAspectRatio="none">
+                 <path d="M 0,35 Q 50,-10 100,35" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+                 <path d="M 0,35 Q 50,-10 100,35" fill="none" stroke="var(--primary)" stroke-width="2" class="path-line"/>
+              </svg>
+              <div class="d-flex justify-content-between align-items-center position-relative z-2">
+                <div class="text-center w-25"><h2 class="fw-bold text-primary mb-0 fs-1" id="bp-origin">MAD</h2><small class="text-muted text-truncate d-block" id="bp-origin-full">Madrid</small></div>
+                <div class="flex-grow-1 text-center position-relative"><span class="plane-icon position-relative">✈️</span></div>
+                <div class="text-center w-25"><h2 class="fw-bold text-primary mb-0 fs-1" id="bp-dest">CDG</h2><small class="text-muted text-truncate d-block" id="bp-dest-full">París</small></div>
+              </div>
+            </div>
+            <div class="bp-bottom d-flex justify-content-between align-items-center">
+              <div class="d-flex gap-3">
+                 <div><small class="text-uppercase text-muted fw-bold d-block" style="font-size:0.65rem;">Necesitas</small><span class="fw-bold text-dark" id="bp-need">3 kg</span></div>
+                 <div><small class="text-uppercase text-muted fw-bold d-block" style="font-size:0.65rem;">Puerta</small><span class="fw-bold text-dark">H12</span></div>
+              </div>
+              <div class="barcode"></div>
+            </div>
+          </div>
+          
+          <div class="demand-bar-container">
+            <h6 class="m-0 text-dark fw-bold" style="font-size:0.8rem">📊 Alta demanda en esta ruta</h6>
+            <div class="demand-bar"><div class="demand-buyers"></div><div class="demand-sellers"></div></div>
+            <div class="d-flex justify-content-between mt-1"><small class="text-primary fw-bold" style="font-size:0.65rem">12 Compradores</small><small class="text-warning fw-bold" style="font-size:0.65rem">3 Vendedores</small></div>
+          </div>
+
+          <div class="filter-card mb-3">
+            <h3 class="section-title text-white fs-6">Filtros rápidos</h3>
+            <div class="quick-tags" id="resultFilters">
+              <button type="button" class="tag-btn active" data-filter="todos">Todos</button>
+              <button type="button" class="tag-btn" data-filter="barato">Más barato</button>
+              <button type="button" class="tag-btn" data-filter="mejor">Mejor valorado</button>
+              <button type="button" class="tag-btn" data-filter="rapido">Rápido</button>
+            </div>
+          </div>
+          
+          <div id="sellerList"></div>
+          <div id="emptyState" class="glass-card d-none-force text-center p-4">
+            <h3 class="section-title text-dark">No hay coincidencias</h3><p class="section-subtitle mb-0 text-muted">Prueba otro filtro.</p>
+          </div>
+        </section>
+
+        <!-- PANTALLA 3: SOLICITUDES ENVIADAS -->
+        <section id="screen-solicitudes" class="screen">
+          <div class="px-2 pt-2 mb-4">
+            <h1 class="fs-2 fw-bold text-white mb-1">Mis Solicitudes</h1>
+            <p class="text-white-50 small m-0">Estado de tus peticiones en Escrow.</p>
+          </div>
+          <div id="solicitudesContainer"></div>
+        </section>
+
+        <!-- PANTALLA 4: MENSAJES -->
+        <section id="screen-messages" class="screen">
+          <div class="px-2 pt-2 mb-4">
+            <h2 class="fs-2 fw-bold text-white mb-1">Tus Mensajes</h2>
+            <p class="text-white-50 small m-0">Conversaciones con otros pasajeros.</p>
+          </div>
+          <div id="chatListContainer"></div>
+        </section>
+
+        <!-- PANTALLA 5: CHAT INDIVIDUAL -->
+        <section id="screen-chat" class="screen">
+          <div class="chat-container" id="chatHistory"></div>
+        </section>
+
+        <!-- PANTALLA 6: PERFIL + ANALYTICS -->
+        <section id="screen-profile" class="screen">
+          <div class="glass-card pt-3 pb-3 mb-3">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+               <div class="d-flex align-items-center gap-3">
+                 <div class="avatar-sm p-0 overflow-hidden border-0 flex-shrink-0" style="width: 70px; height: 70px;">
+                     <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&q=80" alt="Mi perfil" class="w-100 h-100" style="object-fit:cover;">
+                 </div>
+                 <div class="text-start flex-grow-1">
+                   <h2 class="fw-bold mb-0 text-dark fs-5 d-flex align-items-center">Justin M. <span class="kyc-badge">✔</span></h2>
+                   <div class="d-flex justify-content-between align-items-end mt-1">
+                      <small class="fw-bold text-secondary" style="font-size: 0.75rem;">Nivel Oro</small>
+                      <small class="text-muted" style="font-size: 0.6rem;">2 viajes para Platino</small>
+                   </div>
+                   <div class="progress-bar-container mt-1" style="height: 6px;"><div class="progress-bar-fill"></div></div>
+                 </div>
+               </div>
+               <button class="btn btn-sm btn-outline-sky rounded-pill p-2" onclick="window.compartirPerfil()" title="Compartir Perfil">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+               </button>
+            </div>
+            <div class="d-flex justify-content-around mt-3 pt-3 border-top border-light">
+              <div class="text-center"><strong class="d-block text-dark fs-5">4</strong><small class="text-muted fw-bold" style="font-size: 0.65rem; text-transform: uppercase;">Viajes</small></div>
+              <div class="text-center border-start border-end px-4 border-light"><strong class="d-block text-dark fs-5">12 kg</strong><small class="text-muted fw-bold" style="font-size: 0.65rem; text-transform: uppercase;">Vendidos</small></div>
+              <div class="text-center"><strong class="d-block text-dark fs-5">5.0 ★</strong><small class="text-muted fw-bold" style="font-size: 0.65rem; text-transform: uppercase;">Rating</small></div>
+            </div>
+          </div>
+
+          <!-- GAMIFICACIÓN -->
+          <div class="row g-2 mb-3">
+             <div class="col-6">
+                <div class="glass-card p-3 h-100 d-flex flex-column justify-content-center text-center">
+                   <span class="fs-2 fire-anim mb-1">🔥</span>
+                   <h6 class="fw-bold text-dark m-0" style="font-size:0.8rem">Racha Activa</h6>
+                   <p class="text-muted small m-0" style="font-size:0.7rem">4 vuelos seguidos</p>
+                </div>
+             </div>
+             <div class="col-6">
+                <div class="glass-card p-3 h-100 d-flex flex-column justify-content-center border-warning">
+                   <span class="fs-4 mb-1">🏆</span>
+                   <h6 class="fw-bold text-dark m-0" style="font-size:0.8rem">Misión Actual</h6>
+                   <p class="text-muted small m-0 mb-1" style="font-size:0.65rem">1 viaje más para Platino</p>
+                   <div class="progress-bar-container mt-0" style="height:4px"><div class="progress-bar-fill" style="width:80%"></div></div>
+                </div>
+             </div>
+          </div>
+
+          <!-- CHART.JS ANALYTICS DASHBOARD -->
+          <div class="glass-card p-3 mb-3">
+             <h3 class="fs-6 fw-bold text-dark mb-3">Rendimiento (Últ. meses)</h3>
+             <div style="height: 140px; width: 100%;">
+                <canvas id="earningsChart"></canvas>
+             </div>
+          </div>
+
+          <!-- ESTIMADOR DE GANANCIAS (TEXTOS BLANCOS SIEMPRE) -->
+          <div class="glass-card p-3 mb-3 estimator-card" style="background: linear-gradient(135deg, #0f1d36, #10b981); border: none;">
+             <h3 class="fs-6 fw-bold mb-1 text-white">Estimador de Ganancias</h3>
+             <p class="small text-white-50 mb-3">Descubre cuánto podrías ganar vendiendo el espacio que no usas.</p>
+             <div class="d-flex justify-content-between mb-1 w-100">
+                <small class="fw-bold text-white"><span id="est-flights">6</span> Vuelos/Año</small>
+                <strong class="text-white fs-5" id="est-earnings">~270€</strong>
+             </div>
+             <input type="range" class="form-range" min="1" max="24" value="6" id="flightsSlider" oninput="window.updateEstimator(this.value)">
+          </div>
+
+          <div class="glass-card p-3 mb-3 border-primary" style="background: linear-gradient(145deg, #e0f2fe, #f0f9ff);">
+            <div class="d-flex align-items-center mb-2"><span class="fs-2 me-3">🧳</span><div><h3 class="fs-6 fw-bold text-dark m-0">¿Te sobra espacio?</h3><p class="small text-muted m-0">Vende tus kilos libres y gana dinero.</p></div></div>
+            <button class="btn btn-primary-sky w-100 mt-2" onclick="window.abrirModalVender()">Publicar mi anuncio</button>
+          </div>
+          
+          <div class="glass-card p-3">
+            <button class="btn btn-light w-100 mb-2 text-start fw-bold text-dark" onclick="window.mostrarPantalla('config')"><span class="me-2">⚙️</span> Configuración Premium</button>
+            <button class="btn btn-light w-100 mb-2 text-start fw-bold text-dark" onclick="window.mostrarPantalla('payments')"><span class="me-2">💳</span> Billetera y Pagos</button>
+            <button class="btn btn-light w-100 text-start fw-bold text-danger" onclick="window.abrirModalCerrarSesion()"><span class="me-2">🚪</span> Cerrar sesión</button>
+          </div>
+        </section>
+
+        <!-- PANTALLA 7: CONFIGURACIÓN AMPLIADA -->
+        <section id="screen-config" class="screen">
+          <a href="#" class="back-link mb-4" onclick="event.preventDefault(); window.mostrarPantalla('profile');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18L9 12L15 6"/></svg> Volver al perfil</a>
+          <h2 class="section-title text-white mb-3">Configuración</h2>
+
+          <div class="glass-card p-3 mb-3">
+            <h6 class="fw-bold text-primary mb-3">Cuenta y Seguridad</h6>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div style="max-width: 70%;"><span class="d-block fw-bold text-dark">Email</span><small class="text-muted text-truncate d-block" id="displayEmail">usuario@email.com</small></div>
+              <button class="btn btn-sm btn-light border text-dark" onclick="window.abrirModalEmail()">Editar</button>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div><span class="d-block fw-bold text-dark">Contraseña</span><small class="text-muted">********</small></div>
+              <button class="btn btn-sm btn-light border text-dark" onclick="window.abrirModalPassword()">Cambiar</button>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 mb-3">
+            <h6 class="fw-bold text-primary mb-3">Verificación y Confianza</h6>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div><span class="d-block fw-bold text-dark">Identidad (KYC)</span><small class="text-success fw-bold">Verificado <span class="kyc-badge d-inline-block position-relative m-0" style="top:2px;">✔</span></small></div>
+              <button class="btn btn-sm btn-light border fw-bold text-dark" onclick="window.mostrarToast('Identidad validada con Pasaporte', 'info')">Ver</button>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div><span class="d-block fw-bold text-dark">Redes Sociales</span><small class="text-muted">Conecta LinkedIn para + confianza</small></div>
+              <button class="btn btn-sm btn-primary-sky fw-bold" onclick="window.mostrarToast('Redireccionando a LinkedIn...', 'info')">Conectar</button>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 mb-3">
+            <h6 class="fw-bold text-primary mb-3">Preferencias visuales</h6>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div><span class="d-block fw-bold text-dark">Modo oscuro</span><small class="text-muted">Cambia el aspecto de la app</small></div>
+              <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="darkModeSwitch"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div><span class="d-block fw-bold text-dark">Idioma</span><small class="text-muted" id="displayLanguage">Español (ES)</small></div>
+              <button class="btn btn-sm btn-light border fw-bold text-dark" onclick="window.toggleIdioma(this)">ES ▾</button>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 mb-4">
+            <h6 class="fw-bold text-primary mb-3">Privacidad y Peligro</h6>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div><span class="d-block fw-bold text-dark">Perfil público</span><small class="text-muted">Visible para otros</small></div>
+              <div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked onchange="window.mostrarToast('Visibilidad actualizada', 'info')"></div>
+            </div>
+            <button class="btn btn-outline-danger w-100 text-center fw-bold" onclick="window.mostrarInteraccionCentral('⚠️', 'Atención', 'Contacta soporte para eliminar cuenta')">Eliminar Cuenta Definitivamente</button>
+          </div>
+        </section>
+
+        <!-- PANTALLA 8: PAGOS (ESCROW VISIBLE) -->
+        <section id="screen-payments" class="screen">
+          <a href="#" class="back-link mb-3" onclick="event.preventDefault(); window.mostrarPantalla('profile');"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18L9 12L15 6"/></svg> Volver al perfil</a>
+          
+          <div class="wallet-card text-center">
+            <div class="row w-100 m-0">
+               <div class="col-6 border-end border-light border-opacity-25 px-1">
+                  <small class="text-white-50 text-uppercase fw-bold" style="font-size:0.6rem; letter-spacing:1px;">Disponible</small>
+                  <h3 class="wallet-balance mt-1">45,00 €</h3>
+               </div>
+               <div class="col-6 px-1">
+                  <small class="text-white-50 text-uppercase fw-bold" style="font-size:0.6rem; letter-spacing:1px;">En Garantía 🔒</small>
+                  <h3 class="wallet-balance mt-1" style="color: var(--warning);">12,00 €</h3>
+               </div>
+            </div>
+            <button class="btn btn-sm btn-light w-100 rounded-pill fw-bold mt-4 text-dark" onclick="window.retirarDinero()">Retirar saldo disponible</button>
+          </div>
+          
+          <div class="glass-card p-4 mb-3" style="background: linear-gradient(135deg, #f8fafc, #e2e8f0);">
+            <div class="d-flex justify-content-between align-items-start mb-4"><svg width="40" height="25" viewBox="0 0 40 25" fill="none"><rect width="40" height="25" rx="4" fill="#ff5a00"/><circle cx="12" cy="12.5" r="8" fill="white" fill-opacity="0.8"/><circle cx="28" cy="12.5" r="8" fill="white" fill-opacity="0.8"/></svg><span class="badge bg-dark text-white">Predeterminada</span></div>
+            <h5 class="fw-bold text-dark tracking-widest mb-1 mt-3">**** **** **** 4242</h5>
+            <div class="d-flex justify-content-between small text-muted mt-3"><span>Exp: 12/26</span><span>TÚ</span></div>
+          </div>
+          <button class="btn btn-outline-sky w-100 rounded-pill fw-bold bg-white mb-3" onclick="window.abrirModalAñadirTarjeta()">+ Añadir método de cobro</button>
+          
+          <div class="glass-card p-3">
+            <h6 class="fw-bold text-dark mb-3">Últimos movimientos</h6>
+            <div class="transaction-item" onclick="window.mostrarToast('Venta de espacio en vuelo IB3155', 'info')"><div class="d-flex align-items-center gap-3"><div class="avatar-sm" style="width: 36px; height: 36px; background: #e0f2fe; color: #0284c7;">↓</div><div><p class="m-0 fw-bold text-dark text-sm">Venta espacio</p><span class="badge bg-success bg-opacity-10 text-success border border-success" style="font-size:0.6rem">Completado</span></div></div><span class="fw-bold text-success">+ 25,00 €</span></div>
+            <div class="transaction-item" onclick="window.mostrarToast('Compra de maleta en vuelo AF102. Fondos retenidos hasta entrega.', 'warning')"><div class="d-flex align-items-center gap-3"><div class="avatar-sm" style="width: 36px; height: 36px; background: #fef3c7; color: #d97706;">🔒</div><div><p class="m-0 fw-bold text-dark text-sm">Escrow AF102</p><span class="badge bg-warning bg-opacity-10 text-warning border border-warning" style="font-size:0.6rem">Retenido</span></div></div><span class="fw-bold text-dark">- 12,00 €</span></div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ÁREA DE INPUT DEL CHAT CON BOTÓN ESCROW Y RATING -->
+      <div class="chat-input-area d-none flex-column" id="chatInputArea">
+        <div class="w-100 mb-2" id="chatActionContainer" style="display:none;">
+            <button class="btn btn-sm btn-success w-100 fw-bold rounded-pill shadow-sm py-2" onclick="window.completarTransaccion()">✅ Confirmar Recepción (Liberar Fondos)</button>
+        </div>
+        <div class="d-flex gap-2 w-100">
+            <input type="text" class="form-control rounded-pill border-0 px-4 shadow-sm text-dark" id="chatMessageInput" placeholder="Escribe un mensaje..." onkeypress="if(event.key === 'Enter') window.enviarMensajeChat()">
+            <button class="btn btn-primary-sky rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; flex-shrink: 0;" onclick="window.enviarMensajeChat()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+        </div>
+      </div>
+
+      <!-- BARRA INFERIOR -->
+      <div class="bottom-bar d-none-force" id="bottomNavBar">
+        <button type="button" class="nav-mini active" data-target="search" onclick="window.mostrarPantalla('search')"><span class="fs-4">🏠</span><span>Inicio</span></button>
+        <button type="button" class="nav-mini" data-target="solicitudes" onclick="window.mostrarPantalla('solicitudes')"><span class="fs-4">📄</span><span>Solicitudes</span></button>
+        <button type="button" class="nav-mini" data-target="messages" onclick="window.mostrarPantalla('messages')"><span class="fs-4">💬</span><span>Mensajes</span></button>
+        <button type="button" class="nav-mini" data-target="profile" onclick="window.mostrarPantalla('profile')"><span class="fs-4">👤</span><span>Perfil</span></button>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- MODALES TOTALMENTE CONTENIDOS EN EL MÓVIL  -->
+      <!-- ========================================== -->
+      
+      <!-- MODAL DE COMPRA CON 2FA -->
+      <div class="modal fade custom-modal" id="buyModal" tabindex="-1" data-bs-backdrop="false">
+        <div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100">
+          <div class="modal-content text-center shadow-lg p-3">
+            <input type="hidden" id="modal-buy-avatar">
+            <input type="hidden" id="modal-buy-raw-name">
+            <div class="modal-header border-0 pb-0"><h5 class="modal-title text-dark fw-bold w-100">Confirmar Solicitud</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body pb-2">
+              <p class="text-muted mb-1">Vas a solicitar espacio a:</p>
+              <h4 class="fw-bold mb-3 text-dark d-flex align-items-center justify-content-center" id="modal-buy-name">Nombre</h4>
+              <div class="fee-breakdown">
+                 <div class="fee-row"><span>Kilos:</span> <span id="feeKg">3 kg</span></div>
+                 <div class="fee-row"><span>Precio/kg:</span> <span id="feePrice">10 €</span></div>
+                 <div class="fee-row"><span>Comisión (5%):</span> <span id="feeApp">1.50 €</span></div>
+                 <div class="fee-total"><span>A retener (Escrow):</span> <span id="feeTotal" class="text-primary">31.50 €</span></div>
+              </div>
+              <p class="small text-muted mb-0">🔒 Tu dinero estará seguro en escrow.</p>
+            </div>
+            <div class="modal-footer pt-0 border-0">
+               <button type="button" class="btn btn-light w-100 rounded-pill fw-bold text-dark" data-bs-dismiss="modal">Cancelar</button>
+               <button type="button" class="btn btn-primary-sky w-100 rounded-pill" onclick="window.preConfirmarCompra()">Pagar y Retener Fondos</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 2FA SIMULADO CON BOTÓN EXPLÍCITO -->
+      <div class="modal fade custom-modal" id="twoFaModal" tabindex="-1" data-bs-backdrop="false">
+        <div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100">
+          <div class="modal-content text-center shadow-lg p-3">
+            <div class="modal-header border-0 pb-0"><button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body pb-2 pt-0">
+              <span class="fs-1 mb-2 d-block">📱</span>
+              <h5 class="fw-bold text-dark">Autenticación Segura</h5>
+              <p class="small text-muted mb-3">Introduce el código de 6 dígitos para autorizar el pago en Escrow.</p>
+              <div class="twofa-inputs">
+                 <input type="text" maxlength="1" class="twofa-input" id="2fa-1" oninput="window.moveFocus(this, '2fa-2')">
+                 <input type="text" maxlength="1" class="twofa-input" id="2fa-2" oninput="window.moveFocus(this, '2fa-3')">
+                 <input type="text" maxlength="1" class="twofa-input" id="2fa-3" oninput="window.moveFocus(this, '2fa-4')">
+                 <input type="text" maxlength="1" class="twofa-input" id="2fa-4" oninput="window.moveFocus(this, '2fa-5')">
+                 <input type="text" maxlength="1" class="twofa-input" id="2fa-5" oninput="window.moveFocus(this, '2fa-6')">
+                 <input type="text" maxlength="1" class="twofa-input" id="2fa-6">
+              </div>
+              <button class="btn btn-primary-sky w-100 rounded-pill mt-3 fw-bold" onclick="window.verificar2FA()">Verificar Código</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL RATING POST-VUELO -->
+      <div class="modal fade custom-modal" id="ratingModal" tabindex="-1" data-bs-backdrop="false">
+        <div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100">
+          <div class="modal-content text-center shadow-lg p-3">
+            <div class="modal-body py-4">
+              <span class="fs-1 mb-2 d-block text-success">✔️</span>
+              <h4 class="fw-bold text-dark">¡Intercambio Completado!</h4>
+              <p class="small text-muted mb-3">Los fondos han sido liberados del Escrow. ¿Cómo valorarías a la otra persona?</p>
+              <div class="stars-rating mb-4" id="starsContainer">
+                 <span onclick="window.setRating(1)">★</span><span onclick="window.setRating(2)">★</span><span onclick="window.setRating(3)">★</span><span onclick="window.setRating(4)">★</span><span onclick="window.setRating(5)">★</span>
+              </div>
+              <button type="button" class="btn btn-primary-sky w-100 rounded-pill" onclick="window.guardarRating()">Enviar Valoración</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL PERFIL ENRIQUECIDO CENTRADO -->
+      <div class="modal fade custom-modal" id="profileModal" tabindex="-1" data-bs-backdrop="false">
+        <div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100">
+          <div class="modal-content text-center pt-4 shadow-lg p-3 border-0" style="border-radius: 2rem;">
+            <div class="d-flex flex-column align-items-center justify-content-center w-100">
+              <div class="avatar-sm mb-3 p-0 border-0 overflow-hidden shadow-sm" id="modal-prof-avatar" style="width: 80px; height: 80px; font-size: 1.5rem;"></div>
+              <h4 class="fw-bold mb-1 text-dark text-center w-100" id="modal-prof-name">Nombre</h4>
+              <p class="text-success small mb-3 fw-bold text-center w-100">Vendedor Verificado ✅</p>
+              
+              <div class="bg-light rounded-3 p-3 mb-3 text-center border w-100">
+                 <p class="small text-muted fst-italic m-0" id="modal-prof-bio">"Viajero frecuente por trabajo. Siempre dispuesto a conectar envíos de forma segura."</p>
+              </div>
+
+              <div class="d-flex justify-content-center gap-2 mb-3 w-100">
+                 <span class="badge bg-secondary bg-opacity-10 text-secondary border">Idioma: <span id="modal-prof-idiomas">🇪🇸</span></span>
+                 <span class="badge bg-secondary bg-opacity-10 text-secondary border">Miembro: <span id="modal-prof-joined">2022</span></span>
+              </div>
+
+              <div class="d-flex justify-content-center gap-3 mb-4 border-top border-bottom py-3 border-light w-100">
+                  <div class="text-center"><span class="d-block fw-bold text-dark fs-5" id="modal-prof-rating">5.0</span><small class="text-muted" style="font-size:0.6rem">RATING</small></div>
+                  <div class="text-center border-start border-end px-3 border-light"><span class="d-block fw-bold text-dark fs-5" id="modal-prof-reviews">42</span><small class="text-muted" style="font-size:0.6rem">REVIEWS</small></div>
+                  <div class="text-center"><span class="d-block fw-bold text-success fs-5">100%</span><small class="text-muted" style="font-size:0.6rem">ENTREGAS</small></div>
+              </div>
+              <button class="btn btn-primary-sky w-100 rounded-pill mb-2 py-2 fw-bold" onclick="window.iniciarChatDesdePerfil()">Enviar Mensaje Directo</button>
+              <button class="btn btn-light text-dark w-100 rounded-pill fw-bold" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL VENDER -->
+      <div class="modal fade custom-modal" id="sellModal" tabindex="-1" data-bs-backdrop="false" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100">
+          <div class="modal-content shadow-lg p-2">
+            <div class="modal-header border-0"><h5 class="modal-title text-dark fw-bold w-100">Publicar Espacio</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+            <div class="modal-body pb-2 pt-0">
+              <form onsubmit="window.confirmarVenta(); return false;">
+                <div class="mb-3"><label class="form-label text-dark fw-bold mb-1">Tipo de anuncio</label><select class="form-select fw-bold text-primary"><option value="ofrezco">Ofrezco espacio (Vendo)</option><option value="busco">Busco espacio (Compro)</option></select></div>
+                <div class="mb-3"><label class="form-label text-dark fw-bold mb-1">Número de vuelo</label><input type="text" class="form-control text-uppercase text-dark" id="sellFlightInput" placeholder="Ej. IB3155" pattern="^[a-zA-Z]{2,3}\s?\d{1,4}$" required></div>
+                <div class="row g-2 mb-3"><div class="col-6"><label class="form-label text-dark fw-bold mb-1">Kilos</label><input type="number" class="form-control text-dark" id="sellKg" min="1" max="20" value="5" oninput="window.calcularVenta()" required></div><div class="col-6"><label class="form-label text-dark fw-bold mb-1">Precio (€/kg)</label><input type="number" class="form-control text-dark" id="sellPrice" min="1" value="10" oninput="window.calcularVenta()" required></div></div>
+                <div class="fee-breakdown"><div class="fee-row"><span>Total comprador pagará:</span> <span id="sellTotal">50.00 €</span></div><div class="fee-row"><span>Comisión (5%):</span> <span id="sellFee">- 2.50 €</span></div><div class="fee-total"><span>Recibirás (Neto):</span> <span id="sellNet" class="text-success">47.50 €</span></div></div>
+                <button type="submit" class="btn btn-primary-sky w-100 rounded-pill mt-2">Publicar Anuncio</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL COMPARADOR -->
+      <div class="modal fade custom-modal" id="compareModal" tabindex="-1" data-bs-backdrop="false">
+        <div class="modal-dialog modal-dialog-centered m-auto px-3 w-100">
+          <div class="modal-content shadow-lg p-2">
+            <div class="modal-header border-0"><h5 class="modal-title text-dark fw-bold w-100 text-center">Comparar Vendedores</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body p-0"><div class="d-flex" id="compareContent"></div></div>
+            <div class="modal-footer border-0 p-3"><button class="btn btn-light w-100 rounded-pill fw-bold text-dark" data-bs-dismiss="modal">Cerrar</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL QR DE ENCUENTRO -->
+      <div class="modal fade custom-modal" id="qrModal" tabindex="-1" data-bs-backdrop="false" aria-hidden="true" style="z-index: 1060;">
+        <div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100">
+          <div class="modal-content text-center shadow-lg p-2">
+            <div class="modal-header border-0"><h5 class="modal-title text-dark fw-bold w-100">Código de Encuentro</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body pb-4 pt-0">
+              <p class="text-muted small mb-3">Muestra este QR para confirmar la identidad y liberar el pago seguro.</p>
+              <div class="bg-white p-2 rounded-3 d-inline-block shadow-sm border mb-3"><img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" width="180" height="180" alt="QR Code"></div>
+              <h4 class="fw-bold text-dark tracking-widest">#SK-8492</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL RADAR ENCUENTRO (CON MAPA) -->
+      <div class="modal fade custom-modal" id="meetingModal" tabindex="-1" data-bs-backdrop="false" aria-hidden="true" style="z-index: 1060;">
+        <div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100">
+          <div class="modal-content text-center shadow-lg p-2">
+            <div class="modal-header border-0"><h5 class="modal-title text-dark fw-bold w-100">Radar de Encuentro</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+            <div class="modal-body pb-3 pt-0">
+              <div class="radar-box mx-auto my-3"><div class="radar-rings"></div><div class="radar-sweep-spin"></div><div class="radar-target"></div><div class="radar-center"></div></div>
+              <h5 class="fw-bold text-dark mb-1">Cafetería Starbucks - T4</h5>
+              <p class="text-muted small mb-3">El pasajero está a ~15 metros.</p>
+              <div class="rounded-3 overflow-hidden border mb-2 position-relative" style="height: 100px;">
+                 <img src="https://images.unsplash.com/photo-1542296332-2e4473faf563?auto=format&fit=crop&w=400&q=80" class="w-100 h-100 object-fit-cover" alt="Mapa Terminal" style="opacity: 0.8;">
+                 <span class="position-absolute top-50 start-50 translate-middle fs-3 drop-shadow">📍</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL DISPUTA -->
+      <div class="modal fade custom-modal" id="disputeModal" tabindex="-1" data-bs-backdrop="false">
+        <div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100">
+          <div class="modal-content shadow-lg p-2">
+            <div class="modal-header border-0"><h5 class="modal-title text-danger fw-bold w-100">Reportar Problema</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body pb-3 pt-0">
+              <p class="small text-muted mb-3">El dinero en garantía no se liberará hasta que resolvamos la incidencia. Nuestro equipo intervendrá.</p>
+              <form onsubmit="window.cerrarModal('disputeModal'); window.mostrarToast('Disputa abierta. Un agente te contactará pronto.', 'info'); return false;">
+                <div class="mb-3"><label class="form-label text-dark fw-bold mb-1">Motivo</label><select class="form-select text-danger fw-bold"><option>El pasajero no se ha presentado</option><option>El equipaje excede el peso</option><option>Artículo no permitido</option><option>Otro motivo</option></select></div>
+                <button type="submit" class="btn btn-danger w-100 rounded-pill mt-2 fw-bold">Bloquear Fondos</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL STORIES -->
+      <div class="modal fade" id="storyModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="false" style="z-index: 1060;">
+        <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down m-0 h-100">
+          <div class="modal-content h-100 bg-black border-0 rounded-0 position-relative">
+            <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-4 z-3" data-bs-dismiss="modal"></button>
+            <div class="modal-body p-0 d-flex align-items-center justify-content-center h-100 position-relative">
+               <div class="position-absolute top-0 start-0 w-100 p-4 z-2" style="background: linear-gradient(rgba(0,0,0,0.8), transparent);">
+                 <div class="d-flex align-items-center gap-2"><div class="avatar-sm p-0 overflow-hidden border-0" id="story-avatar" style="width: 35px; height: 35px; border-radius:50%;"></div><span class="text-white fw-bold story-name" id="story-name">Nombre</span></div>
+               </div>
+               <img src="" id="story-img" class="w-100" style="max-height: 100vh; object-fit: contain;">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OTROS MODALES BÁSICOS -->
+      <div class="modal fade custom-modal" id="editEmailModal" tabindex="-1" data-bs-backdrop="false"><div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100"><div class="modal-content shadow-lg p-2"><div class="modal-header border-0"><h5 class="modal-title text-dark fw-bold w-100">Editar Email</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body pb-3 pt-0"><form onsubmit="window.guardarEmail(); return false;"><div class="mb-3"><label class="form-label text-dark fw-bold mb-1">Nuevo Email</label><input type="email" class="form-control text-dark" id="newEmailInput" placeholder="usuario@email.com" required></div><button type="submit" class="btn btn-primary-sky w-100 rounded-pill mt-2">Guardar Cambios</button></form></div></div></div></div>
+      <div class="modal fade custom-modal" id="editPasswordModal" tabindex="-1" data-bs-backdrop="false"><div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100"><div class="modal-content shadow-lg p-2"><div class="modal-header border-0"><h5 class="modal-title text-dark fw-bold w-100">Contraseña</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body pb-3 pt-0"><form onsubmit="window.guardarPassword(); return false;"><div class="mb-3"><label class="form-label text-dark fw-bold mb-1">Contraseña Actual</label><input type="password" class="form-control text-dark" required></div><div class="mb-3"><label class="form-label text-dark fw-bold mb-1">Nueva Contraseña</label><input type="password" class="form-control text-dark" required></div><button type="submit" class="btn btn-primary-sky w-100 rounded-pill mt-2">Actualizar</button></form></div></div></div></div>
+      <div class="modal fade custom-modal" id="addCardModal" tabindex="-1" data-bs-backdrop="false"><div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100"><div class="modal-content shadow-lg p-2"><div class="modal-header border-0"><h5 class="modal-title text-dark fw-bold w-100">Añadir Tarjeta</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body pb-3 pt-0"><form onsubmit="window.confirmarAñadirTarjeta(); return false;"><div class="mb-3"><label class="form-label text-dark fw-bold mb-1">Número de tarjeta</label><input type="text" class="form-control text-dark" placeholder="0000 0000 0000 0000" required></div><div class="row g-2 mb-3"><div class="col-6"><label class="form-label text-dark fw-bold mb-1">Caducidad</label><input type="text" class="form-control text-dark" placeholder="MM/AA" required></div><div class="col-6"><label class="form-label text-dark fw-bold mb-1">CVV</label><input type="password" class="form-control text-dark" placeholder="123" required></div></div><button type="submit" class="btn btn-primary-sky w-100 rounded-pill mt-2">Guardar Tarjeta</button></form></div></div></div></div>
+      <div class="modal fade custom-modal" id="logoutModal" tabindex="-1" data-bs-backdrop="false"><div class="modal-dialog modal-dialog-centered modal-sm m-auto px-3 w-100"><div class="modal-content text-center p-3 shadow-lg"><div class="modal-body"><div class="mb-3 fs-1">👋</div><h5 class="fw-bold text-dark">¿Cerrar sesión?</h5><div class="d-flex gap-2 mt-4"><button class="btn btn-light text-dark w-50 rounded-pill fw-bold" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-danger w-50 rounded-pill fw-bold" onclick="window.cerrarSesionApp()">Salir</button></div></div></div></div></div>
+
+    </div> <!-- FIN APP-SHELL -->
+  </div> <!-- FIN IPHONE-MOCKUP -->
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // =====================================
+    // 1. VARIABLES GLOBALES Y DATOS
+    // =====================================
+    let currentSlide = 1;
+    let isLoginMode = true;
+    let tickerIndex = 0;
+    
+    let filtroActivo = 'todos';
+    let vueloActual = 'IB3155';
+    let rutaActual = 'Madrid → París';
+    let kilosActuales = '3 kg';
+    let isCompareMode = false;
+    let compareSelection = [];
+    let chartInst = null;
+    let chatActivoID = null;
+
+    const eventosSociales = [
+      '✈️ Ana acaba de vender 4kg en IB3155 · 48€',
+      '📦 Carlos compró 2kg en AF1024 · 24€',
+      '🤝 Elena y Marcos cerraron un intercambio en T4',
+      '💰 Javier retiró 120€ a su cuenta bancaria'
+    ];
+
+    const pasajerosDemo = [
+      { id: '1', nombre: 'Laura Gómez', kilos: 5, precioNumero: 12, precio: '12€', valoracion: 4.9, reviews: 128, respuesta: '2 min', verificado: true, tipo: 'Cabina', asiento: '12A', idiomas: '🇪🇸 🇬🇧', avatarImg: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80', itemsFotos: ['https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=200&q=80', 'https://images.unsplash.com/photo-1585218356057-dc0e8d355888?w=200&q=80'], badgeFraud: '<span class="trust-badge trust-vet">🛡️ Veterana 2 años</span>', candText: '❌ 0 cancelaciones · 128 viajes', pricePredict: '⬇ 15% más barato que media', bio: 'Directora de marketing. Viajo cada semana por Europa. Siempre dispuesta a ayudar con un hueco en la maleta.', joined: '2021' },
+      { id: '2', nombre: 'Carlos Martín', kilos: 3, precioNumero: 10, precio: '10€', valoracion: 4.7, reviews: 45, respuesta: '6 min', verificado: true, tipo: 'Bodega', asiento: '24C', idiomas: '🇪🇸', avatarImg: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80', itemsFotos: ['https://images.unsplash.com/photo-1547949003-9792a18a2601?w=200&q=80'], badgeFraud: '<span class="trust-badge trust-new">👋 Cuenta nueva</span>', candText: '❌ 0 cancelaciones · 5 viajes', pricePredict: '⬇ 30% más barato que media', bio: 'Estudiante de Erasmus. Viajo ligero y ofrezco espacio barato para costearme el vuelo.', joined: '2023' },
+      { id: '3', nombre: 'Sara López', kilos: 7, precioNumero: 11, precio: '11€', valoracion: 5.0, reviews: 12, respuesta: '1 min', verificado: false, tipo: 'Cabina', asiento: '8F', idiomas: '🇪🇸 🇫🇷', avatarImg: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80', itemsFotos: ['https://images.unsplash.com/photo-1526738549149-8e07eca6c147?w=200&q=80'], badgeFraud: '<span class="trust-badge trust-top">🌟 Top Vendedor</span>', candText: '❌ 0 cancelaciones · 42 viajes', pricePredict: '⬇ 20% más barato que media', bio: 'Fotógrafa freelance. Muy puntual y responsable. Suelo facturar maletas grandes medio vacías.', joined: '2022' }
+    ];
+
+    const iataMap = { 'MADRID': 'MAD', 'PARÍS': 'CDG', 'ROMA': 'FCO', 'LONDRES': 'LHR', 'NUEVA YORK': 'JFK', 'BERLÍN': 'BER', 'BOGOTÁ': 'BOG', 'MIAMI': 'MIA', 'BARCELONA': 'BCN', 'CIUDAD DE MÉXICO': 'MEX' };
+
+    // =====================================
+    // 2. FUNCIONES DE STORAGE (RESET LOCAL PARA QA)
+    // =====================================
+    window.getSafeStorage = function(key, defaultVal) {
+      try { return JSON.parse(localStorage.getItem(key)) || defaultVal; } 
+      catch (e) { return defaultVal; }
+    }
+
+    // MEMORIA v16: 100% Carga Forzada para que no salga en blanco
+    let defaultSolicitudes = [
+      { id: 1, nombre: 'Carlos Martín', kilos: 5, vuelo: 'IB3155', estado: 'aceptada', tiempo: 'Hace 5 min' },
+      { id: 2, nombre: 'Laura Gómez', kilos: 3, vuelo: 'AF1024', estado: 'pendiente', tiempo: 'Hace 2 horas' },
+      { id: 3, nombre: 'Sara López', kilos: 7, vuelo: 'BA456', estado: 'denegada', tiempo: 'Ayer' },
+      { id: 4, nombre: 'Ana García', kilos: 2, vuelo: 'UX101', estado: 'completada', tiempo: 'Hace 2 días' }
+    ];
+    window.solicitudesStorage = getSafeStorage('skyspace_sol_v16', defaultSolicitudes);
+    if (!window.solicitudesStorage || window.solicitudesStorage.length === 0) window.solicitudesStorage = defaultSolicitudes;
+    
+    let defaultChats = { 
+      'Carlos Martín': [{ sender: 'them', text: 'Genial, nos vemos en la puerta de embarque.' }],
+      'Laura Gómez': [{ sender: 'me', text: 'Hola Laura, te he mandado una solicitud para París.' }],
+      'Ana García': [{ sender: 'them', text: 'Todo perfecto, muchas gracias por tu ayuda.' }, { sender: 'me', text: 'A ti, ¡buen viaje!' }]
+    };
+    window.chatsStorage = getSafeStorage('skyspace_cha_v16', defaultChats);
+    if (!window.chatsStorage || Object.keys(window.chatsStorage).length === 0) window.chatsStorage = defaultChats;
+    
+    let defaultAvatars = { 
+      'Carlos Martín': '<img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80" style="width:100%;height:100%;object-fit:cover;">',
+      'Laura Gómez': '<img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80" style="width:100%;height:100%;object-fit:cover;">',
+      'Ana García': '<img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80" style="width:100%;height:100%;object-fit:cover;">'
+    };
+    window.chatAvatars = getSafeStorage('skyspace_ava_v16', defaultAvatars);
+    if (!window.chatAvatars || Object.keys(window.chatAvatars).length === 0) window.chatAvatars = defaultAvatars;
+
+    // =====================================
+    // 3. DECLARACIÓN DE TODAS LAS FUNCIONES GLOBALES
+    // =====================================
+    window.cerrarModal = function(id) { const m = bootstrap.Modal.getInstance(document.getElementById(id)); if(m) m.hide(); }
+    
+    window.mostrarPantalla = function(nombre) {
+      let screenID = nombre;
+      if (nombre === 'resultados') screenID = 'results';
+      if (nombre === 'buscador') screenID = 'search';
+
+      document.querySelectorAll('.screen, .matching-screen').forEach(s => s.classList.remove('active'));
+      const targetScreen = document.getElementById(screenID === 'matching' ? 'screen-matching' : 'screen-' + screenID);
+      if (targetScreen) targetScreen.classList.add('active');
+
+      if (screenID === 'login' || screenID === 'matching') {
+          document.getElementById('mainHeader').classList.add('d-none');
+          document.getElementById('bottomNavBar').classList.add('d-none-force');
+      } else if (screenID !== 'chat') {
+          document.getElementById('mainHeader').classList.remove('d-none');
+          document.getElementById('bottomNavBar').classList.remove('d-none-force');
+      }
+
+      document.querySelectorAll('.nav-mini').forEach(btn => {
+        btn.classList.remove('active');
+        if(btn.dataset.target === screenID || (screenID === 'results' && btn.dataset.target === 'search') || ((screenID === 'config' || screenID === 'payments') && btn.dataset.target === 'profile') || (screenID === 'chat' && btn.dataset.target === 'messages')) {
+          btn.classList.add('active');
+        }
+      });
+      document.getElementById('main-container').scrollTo({ top: 0, behavior: 'smooth' });
+      
+      if (screenID === 'solicitudes') { window.renderizarSolicitudes(); }
+      if (screenID === 'messages') { window.actualizarPreviewsChat(); }
+
+      if(screenID === 'profile' && !chartInst) {
+         const ctx = document.getElementById('earningsChart');
+         if(ctx) {
+            chartInst = new Chart(ctx.getContext('2d'), {
+                type: 'bar',
+                data: { labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May'], datasets: [{ label: 'Ganancias (€)', data: [24, 65, 40, 110, 85], backgroundColor: '#33c3ff', borderRadius: 6 }] },
+                options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, display: false }, x: { grid: { display: false }, ticks: {color: '#94a3b8'} } }, plugins: { legend: { display: false } } }
+            });
+         }
+      }
+    }
+
+    window.nextOnboardingSlide = function() {
+       document.getElementById(`obs${currentSlide}`).classList.remove('active');
+       document.getElementById('obsDots').children[currentSlide-1].classList.remove('active');
+       currentSlide++;
+       if(currentSlide <= 3) {
+          document.getElementById(`obs${currentSlide}`).classList.add('active');
+          document.getElementById('obsDots').children[currentSlide-1].classList.add('active');
+          if(currentSlide === 3) document.getElementById('obsBtn').textContent = "Empezar ahora";
+       } else {
+          document.getElementById('onboardingOverlay').style.opacity = '0';
+          setTimeout(() => { 
+             document.getElementById('onboardingOverlay').style.display = 'none'; 
+             window.mostrarPantalla('login');
+          }, 500);
+          localStorage.setItem('skyspace_onboarded_v16', 'true');
+       }
+    }
+
+    window.toggleAuthMode = function() {
+        isLoginMode = !isLoginMode;
+        const submitBtn = document.getElementById('authSubmitBtn');
+        const toggleBtn = document.getElementById('authToggleBtn');
+        const nameInput = document.getElementById('nameInputContainer');
+        const subTitle = document.getElementById('authSubtitle');
+        if(!isLoginMode) {
+            submitBtn.textContent = "Registrarse"; toggleBtn.textContent = "Ya tengo cuenta"; subTitle.textContent = "Crea tu cuenta en segundos"; nameInput.classList.remove('d-none');
+        } else {
+            submitBtn.textContent = "Iniciar Sesión"; toggleBtn.textContent = "Crear cuenta"; subTitle.textContent = "El marketplace P2P de equipaje"; nameInput.classList.add('d-none');
+        }
+    }
+
+    window.hacerLogin = function() {
+        window.mostrarInteraccionCentral('🔓', isLoginMode ? 'Bienvenido' : 'Cuenta Creada', isLoginMode ? 'Iniciando sesión segura...' : 'Registrando usuario...');
+        setTimeout(() => { window.mostrarPantalla('search'); window.arrancarWidgetSocial(); }, 1500);
+    }
+
+    window.arrancarWidgetSocial = function() {
+       const ticker = document.getElementById('socialTicker'); const text = document.getElementById('tickerText'); if(!ticker) return;
+       setInterval(() => {
+          if(document.getElementById('screen-search').classList.contains('active')) {
+             text.textContent = eventosSociales[tickerIndex]; ticker.classList.remove('d-none'); ticker.style.animation = 'none'; void ticker.offsetWidth; 
+             ticker.style.animation = 'slideDown 0.5s ease-out forwards, fadeOut 0.5s 4.5s forwards'; tickerIndex = (tickerIndex + 1) % eventosSociales.length;
+          }
+       }, 8000);
+    }
+
+    window.mostrarToast = function(mensaje, tipo = 'success') {
+      const t = document.getElementById('dynamicToast'); if(!t) return;
+      t.className = 'toast align-items-center custom-toast border-0';
+      if(tipo === 'success') t.classList.add('bg-success'); else if(tipo === 'info') t.style.backgroundColor = '#1188ff'; else if(tipo === 'warning') { t.style.backgroundColor = '#f59e0b'; t.style.color = '#000'; }
+      document.getElementById('toastContent').innerHTML = `<span>${mensaje}</span>`; bootstrap.Toast.getOrCreateInstance(t).show();
+    }
+
+    window.mostrarInteraccionCentral = function(icon, title, desc) {
+      const overlay = document.getElementById('centralOverlay');
+      document.getElementById('centralOverlayIcon').textContent = icon; document.getElementById('centralOverlayTitle').textContent = title; document.getElementById('centralOverlayDesc').textContent = desc;
+      overlay.classList.add('active'); setTimeout(() => { overlay.classList.remove('active'); }, 2000);
+    }
+
+    // Buscador y filtros
+    window.seleccionarTendencia = function(ruta, vuelo) { document.getElementById('routeSelect').value = ruta; document.getElementById('flightInput').value = vuelo; window.actualizarIAPrecio(); document.getElementById('flightInput').focus(); }
+    window.actualizarIAPrecio = function() {
+       const select = document.getElementById('routeSelect').value; const box = document.getElementById('aiPriceSuggest');
+       if(select.includes('Nueva York') || select.includes('Bogotá') || select.includes('Miami') || select.includes('México')) { box.innerHTML = `<span class="fs-5">🤖</span> <span class="text-dark"><strong>IA sugiere:</strong> 22€/kg. Alta demanda intercontinental.</span>`; } 
+       else if(select.includes('París') || select.includes('Roma') || select.includes('Berlín')) { box.innerHTML = `<span class="fs-5">🤖</span> <span class="text-dark"><strong>IA sugiere:</strong> 10€/kg. Demanda media en Europa.</span>`; } 
+       else { box.innerHTML = `<span class="fs-5">🤖</span> <span class="text-dark"><strong>IA sugiere:</strong> 12€/kg. Demanda estable calculada.</span>`; }
+    }
+    
+    window.ejecutarBusqueda = function() {
+        const flightInputElem = document.getElementById('flightInput');
+        const inputFlight = flightInputElem.value.trim().toUpperCase() || 'IB3155';
+        if(!/^[A-Z0-9]{2,3}\s?\d{1,4}$/i.test(inputFlight)) { window.mostrarToast('Formato de vuelo inválido (Ej. IB3155)', 'warning'); flightInputElem.focus(); return; }
+
+        vueloActual = inputFlight; rutaActual = document.getElementById('routeSelect').value; kilosActuales = document.getElementById('needInput').value + ' kg'; flightInputElem.value = vueloActual;
+        
+        if(vueloActual === 'IB3155' && kilosActuales === '3 kg' && rutaActual === 'Madrid → París') {
+            window.mostrarPantalla('matching'); document.getElementById('matchingText').textContent = `Conectando con base de datos en tiempo real...`;
+            setTimeout(() => {
+                for(let i=0; i<40; i++) {
+                    let conf = document.createElement('div'); conf.className = 'confetti'; conf.style.left = Math.random() * 100 + '%'; conf.style.animationDelay = Math.random() * 0.5 + 's'; conf.style.backgroundColor = ['#33c3ff', '#7c5cff', '#10b981', '#f59e0b'][Math.floor(Math.random()*4)];
+                    document.getElementById('confettiContainer').appendChild(conf);
+                }
+                document.getElementById('matchOverlay').classList.add('active');
+                setTimeout(() => { document.getElementById('matchOverlay').classList.remove('active'); document.getElementById('confettiContainer').innerHTML = ''; window.renderizarResultados(); window.mostrarPantalla('results'); }, 2500);
+            }, 1500);
+        } else {
+            window.mostrarPantalla('matching'); document.getElementById('matchingText').textContent = `Localizando pasajeros en vuelo ${vueloActual}`;
+            setTimeout(() => { window.renderizarResultados(); window.mostrarPantalla('results'); }, 2000);
+        }
+    }
+
+    window.toggleCompareMode = function() {
+       isCompareMode = !isCompareMode; compareSelection = []; const btn = document.getElementById('btnCompare');
+       if(isCompareMode) { btn.classList.replace('btn-outline-light', 'btn-warning'); btn.classList.add('text-dark'); btn.textContent = 'Cancelar Comparación'; window.mostrarToast('Selecciona 2 vendedores para comparar', 'info'); } 
+       else { btn.classList.replace('btn-warning', 'btn-outline-light'); btn.classList.remove('text-dark'); btn.textContent = '⚖️ Comparar'; }
+       window.renderizarResultados();
+    }
+
+    window.handleCompareClick = function(id) {
+       if(compareSelection.includes(id)) { compareSelection = compareSelection.filter(x => x !== id); } else { if(compareSelection.length < 2) compareSelection.push(id); }
+       window.renderizarResultados();
+       if(compareSelection.length === 2) {
+           const p1 = pasajerosDemo.find(p=>p.id===compareSelection[0]); const p2 = pasajerosDemo.find(p=>p.id===compareSelection[1]);
+           document.getElementById('compareContent').innerHTML = `
+              <div class="col-6 text-center p-3 border-end border-light">
+                 <div class="avatar-sm mx-auto mb-2 overflow-hidden"><img src="${p1.avatarImg}" class="w-100 h-100 object-fit-cover"></div>
+                 <h6 class="fw-bold text-dark">${p1.nombre}</h6><h3 class="text-primary fw-bold">${p1.precio}</h3>
+                 <small class="d-block text-muted mb-1">Rating: ${p1.valoracion}★</small><small class="d-block text-muted">Disp: ${p1.kilos}kg</small>
+              </div>
+              <div class="col-6 text-center p-3">
+                 <div class="avatar-sm mx-auto mb-2 overflow-hidden"><img src="${p2.avatarImg}" class="w-100 h-100 object-fit-cover"></div>
+                 <h6 class="fw-bold text-dark">${p2.nombre}</h6><h3 class="text-primary fw-bold">${p2.precio}</h3>
+                 <small class="d-block text-muted mb-1">Rating: ${p2.valoracion}★</small><small class="d-block text-muted">Disp: ${p2.kilos}kg</small>
+              </div>`;
+           bootstrap.Modal.getOrCreateInstance(document.getElementById('compareModal')).show(); window.toggleCompareMode();
+       }
+    }
+
+    window.verStory = function(imgUrl, nombre, avatarHtml) { document.getElementById('story-img').src = imgUrl; document.getElementById('story-name').textContent = nombre; document.getElementById('story-avatar').innerHTML = avatarHtml; bootstrap.Modal.getOrCreateInstance(document.getElementById('storyModal')).show(); };
+
+    window.renderizarResultados = function() {
+      const sellerListElem = document.getElementById('sellerList'); if(!sellerListElem) return;
+      
+      const copia = [...pasajerosDemo];
+      if (filtroActivo === 'barato') copia.sort((a, b) => a.precioNumero - b.precioNumero);
+      if (filtroActivo === 'mejor') copia.sort((a, b) => b.valoracion - a.valoracion);
+      if (filtroActivo === 'rapido') copia.sort((a, b) => parseInt(a.respuesta) - parseInt(b.respuesta));
+      
+      sellerListElem.innerHTML = '';
+      
+      document.querySelectorAll('#bp-flight').forEach(e => e.textContent = vueloActual);
+      document.querySelectorAll('#bp-need').forEach(e => e.textContent = kilosActuales);
+      
+      const rutasSplit = rutaActual.split(' → '); const oriStr = rutasSplit[0].trim().toUpperCase(); const destStr = rutasSplit[1].trim().toUpperCase();
+      document.querySelectorAll('#bp-origin').forEach(e => e.textContent = iataMap[oriStr] || oriStr.substring(0,3));
+      document.querySelectorAll('#bp-origin-full').forEach(e => e.textContent = rutasSplit[0]);
+      document.querySelectorAll('#bp-dest').forEach(e => e.textContent = iataMap[destStr] || destStr.substring(0,3));
+      document.querySelectorAll('#bp-dest-full').forEach(e => e.textContent = rutasSplit[1]);
+
+      const emptyState = document.getElementById('emptyState');
+      if (!copia.length) { emptyState.classList.remove('d-none-force'); return; }
+      emptyState.classList.add('d-none-force');
+
+      copia.forEach((pasajero) => {
+        const avatarHtml = `<img src="${pasajero.avatarImg}" alt="${pasajero.nombre}" class="w-100 h-100 object-fit-cover">`;
+        const avatarHtmlEncoded = avatarHtml.replace(/"/g, '&quot;'); 
+        const verificadoIcon = pasajero.verificado ? '<span class="kyc-badge" title="Identidad Verificada">✔</span>' : '';
+
+        let storiesHtml = '';
+        if(pasajero.itemsFotos && pasajero.itemsFotos.length > 0) {
+           let imgs = pasajero.itemsFotos.map(img => `<div class="story-circle" onclick="window.verStory('${img}', '${pasajero.nombre}', '${avatarHtmlEncoded}')"><div class="story-circle-inner" style="background-image: url('${img}');"></div></div>`).join('');
+           storiesHtml = `<div class="mt-3 pt-3 border-top border-light"><small class="text-muted fw-bold d-block mb-2" style="font-size: 0.65rem; text-transform: uppercase;">Objetos declarados</small><div class="story-wrapper">${imgs}</div></div>`;
+        }
+
+        let actionButtons = '';
+        if(isCompareMode) {
+           let isSelected = compareSelection.includes(pasajero.id);
+           let btnClass = isSelected ? 'btn-warning text-dark' : 'btn-outline-sky bg-white text-dark'; let btnText = isSelected ? 'Seleccionado' : 'Añadir a comparar';
+           actionButtons = `<button class="btn py-2 w-100 fw-bold ${btnClass}" onclick="window.handleCompareClick('${pasajero.id}')">${btnText}</button>`;
+        } else {
+           actionButtons = `
+             <button class="btn btn-primary-sky py-2 w-100 buy-btn fw-bold" style="min-height: 40px; font-size: 0.85rem;" onclick="window.abrirModalCompra('${pasajero.nombre}', '${avatarHtmlEncoded}', '${pasajero.precioNumero}')">Solicitar espacio</button>
+             <button class="btn btn-light border border-light py-2 px-3 profile-btn text-dark" onclick="window.abrirModalPerfil('${pasajero.nombre}', '${avatarHtmlEncoded}', '${pasajero.valoracion}', '${pasajero.reviews}', '${pasajero.idiomas}', '${pasajero.joined}', '${pasajero.bio}')">👤</button>`;
+        }
+
+        const card = document.createElement('article');
+        card.className = pasajero.badgeFraud.includes('Top') ? 'seller-card-minimal pro-seller' : 'seller-card-minimal';
+        if(isCompareMode && compareSelection.includes(pasajero.id)) card.style.border = '2px solid var(--warning)';
+        
+        card.innerHTML = `
+          <div class="d-flex justify-content-between align-items-start mb-2">
+             <div class="d-flex align-items-center gap-3">
+                <div class="avatar-sm p-0 overflow-hidden border-0">${avatarHtml}</div>
+                <div><h3 class="fw-bold fs-6 mb-0 text-dark d-flex align-items-center">${pasajero.nombre} ${verificadoIcon}</h3>
+                <div class="d-flex align-items-center gap-1 text-muted" style="font-size: 0.75rem;"><span class="text-warning">★</span> ${pasajero.valoracion} (${pasajero.reviews}) <span>•</span> Resp: ${pasajero.respuesta}</div></div>
+             </div>
+             <div class="text-end price-container"><h4 class="fw-bold text-primary mb-0 live-price">${pasajero.precio}</h4></div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+             <div>${pasajero.badgeFraud}</div>
+             <div class="text-end"><small class="text-success fw-bold" style="font-size:0.6rem">${pasajero.pricePredict}</small></div>
+          </div>
+          <p class="small text-muted mb-2 fw-bold">${pasajero.candText}</p>
+          <div class="data-grid"><div class="row g-2"><div class="col-4 data-col border-end border-light"><strong>${pasajero.kilos} kg</strong><span class="text-dark">${pasajero.tipo}</span></div><div class="col-4 data-col border-end border-light"><strong>Asiento</strong><span class="text-dark">${pasajero.asiento}</span></div><div class="col-4 data-col"><strong>Idiomas</strong><span class="text-dark">${pasajero.idiomas}</span></div></div></div>
+          ${storiesHtml}
+          <div class="d-flex gap-2 mt-3">${actionButtons}</div>
+        `;
+        sellerListElem.appendChild(card);
+      });
+    }
+
+    // Modal Compra, 2FA y Escrow
+    window.abrirModalCompra = function(nombre, avatarHtml, pricePerKg) { 
+      document.getElementById('modal-buy-name').innerHTML = `${nombre} <span class="kyc-badge">✔</span>`; 
+      document.getElementById('modal-buy-avatar').value = avatarHtml;
+      document.getElementById('modal-buy-raw-name').value = nombre;
+
+      const kgs = parseFloat(kilosActuales.replace(' kg','')); const price = parseFloat(pricePerKg); const subtotal = kgs * price; const fee = subtotal * 0.05; const total = subtotal + fee;
+      document.getElementById('feeKg').textContent = `${kgs} kg`; document.getElementById('feePrice').textContent = `${price.toFixed(2)} €`; document.getElementById('feeApp').textContent = `${fee.toFixed(2)} €`; document.getElementById('feeTotal').textContent = `${total.toFixed(2)} €`;
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('buyModal')).show(); 
+    }
+    
+    window.preConfirmarCompra = function() { 
+      window.cerrarModal('buyModal'); 
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('twoFaModal')).show(); 
+      setTimeout(()=> { const input = document.getElementById('2fa-1'); if(input) input.focus(); }, 500); 
+    }
+    window.moveFocus = function(current, nextId) { if (current.value.length >= 1 && nextId) { document.getElementById(nextId).focus(); } }
+    
+    window.verificar2FA = function() {
+      try {
+          window.cerrarModal('twoFaModal');
+          const nombreText = document.getElementById('modal-buy-raw-name').value;
+          const avatarHtml = document.getElementById('modal-buy-avatar').value;
+          const overlay = document.getElementById('matchOverlay');
+          
+          document.getElementById('matchThemAvatar').innerHTML = avatarHtml; 
+          document.getElementById('matchTitleOverlay').textContent = "¡Fondos en Garantía!"; 
+          document.getElementById('matchDescOverlay').textContent = "Creando sala segura...";
+          overlay.classList.add('active');
+
+          setTimeout(() => {
+            overlay.classList.remove('active');
+            document.getElementById('matchTitleOverlay').textContent = "¡Match Encontrado! 🎉"; document.getElementById('matchDescOverlay').textContent = "Preparando tu chat seguro...";
+            
+            // Forzar actualización al storage
+            window.solicitudesStorage.push({ id: Date.now(), nombre: nombreText, kilos: kilosActuales.replace(' kg', ''), vuelo: vueloActual, estado: 'aceptada', tiempo: 'Ahora mismo' }); 
+            localStorage.setItem('skyspace_sol_v16', JSON.stringify(window.solicitudesStorage)); 
+            
+            if(!window.chatsStorage[nombreText]) window.chatsStorage[nombreText] = []; 
+            window.chatsStorage[nombreText].push({ sender: 'me', text: `¡Hola! He reservado el espacio de ${kilosActuales} y los fondos están en garantía en la app.` }); 
+            window.chatAvatars[nombreText] = avatarHtml; 
+            
+            localStorage.setItem('skyspace_cha_v16', JSON.stringify(window.chatsStorage)); 
+            localStorage.setItem('skyspace_ava_v16', JSON.stringify(window.chatAvatars));
+            
+            // Redirige directo a la conversación con el anunciante
+            window.abrirChat(nombreText, avatarHtml);
+          }, 2000);
+      } catch(e) {
+          console.error("Error validando 2FA:", e);
+          window.mostrarToast('Error al procesar pago', 'danger');
+      }
+    }
+
+    // Modal Rating
+    window.completarTransaccion = function() {
+        window.mostrarInteraccionCentral('💸', 'Fondos Liberados', 'El vendedor ha recibido el pago'); document.getElementById('chatActionContainer').style.display='none';
+        const solIndex = window.solicitudesStorage.findIndex(s => s.nombre === chatActivoID && s.estado === 'aceptada');
+        if(solIndex !== -1) { window.solicitudesStorage[solIndex].estado = 'completada'; localStorage.setItem('skyspace_sol_v16', JSON.stringify(window.solicitudesStorage)); }
+        setTimeout(() => { bootstrap.Modal.getOrCreateInstance(document.getElementById('ratingModal')).show(); }, 2000);
+    }
+    window.setRating = function(stars) { const spans = document.getElementById('starsContainer').querySelectorAll('span'); spans.forEach((s, idx) => { if(idx < stars) s.classList.add('active'); else s.classList.remove('active'); }); }
+    window.guardarRating = function() {
+        window.cerrarModal('ratingModal'); window.mostrarToast('¡Gracias por tu valoración!', 'success');
+        for(let i=0; i<30; i++) { let conf = document.createElement('div'); conf.className = 'confetti'; conf.style.left = Math.random() * 100 + '%'; conf.style.animationDelay = Math.random() * 0.5 + 's'; conf.style.backgroundColor = ['#33c3ff', '#7c5cff', '#10b981', '#f59e0b'][Math.floor(Math.random()*4)]; document.getElementById('confettiContainer').appendChild(conf); }
+        document.getElementById('matchOverlay').classList.add('active'); document.getElementById('matchTitleOverlay').textContent = "¡Completado!"; document.getElementById('matchDescOverlay').textContent = "Nos vemos en el próximo vuelo";
+        setTimeout(() => { document.getElementById('matchOverlay').classList.remove('active'); document.getElementById('confettiContainer').innerHTML = ''; }, 2000);
+    }
+
+    // Perfil Pro Modal Centrado
+    window.abrirModalPerfil = function(nombre, avatarHtml, rating = "5.0", reviews = "42", idiomas = "🇪🇸 🇬🇧", joined = "2022", bio = "Viajero frecuente por trabajo. Siempre dispuesto a conectar envíos de forma segura.") { 
+        document.getElementById('modal-prof-name').innerHTML = `${nombre} <span class="kyc-badge" style="width:18px;height:18px;font-size:0.7rem;">✔</span>`; 
+        document.getElementById('modal-prof-avatar').innerHTML = avatarHtml; 
+        document.getElementById('modal-prof-rating').textContent = rating; 
+        document.getElementById('modal-prof-reviews').textContent = reviews; 
+        document.getElementById('modal-prof-idiomas').textContent = idiomas;
+        document.getElementById('modal-prof-joined').textContent = joined;
+        document.getElementById('modal-prof-bio').textContent = `"${bio}"`;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('profileModal')).show(); 
+    }
+
+    // Vender, Eliminar, etc.
+    window.abrirModalCerrarSesion = function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('logoutModal')).show(); }
+    window.cerrarSesionApp = function() {
+        window.cerrarModal('logoutModal');
+        window.mostrarPantalla('login');
+        window.mostrarInteraccionCentral('🚪', 'Hasta pronto', 'Sesión cerrada exitosamente');
+    }
+    window.abrirModalVender = function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('sellModal')).show(); window.calcularVenta(); }
+    window.calcularVenta = function() { const kg = parseFloat(document.getElementById('sellKg').value) || 0; const price = parseFloat(document.getElementById('sellPrice').value) || 0; const total = kg * price; const fee = total * 0.05; const net = total - fee; document.getElementById('sellTotal').textContent = `${total.toFixed(2)} €`; document.getElementById('sellFee').textContent = `- ${fee.toFixed(2)} €`; document.getElementById('sellNet').textContent = `${net.toFixed(2)} €`; }
+    window.confirmarVenta = function() { const flight = document.getElementById('sellFlightInput').value.trim().toUpperCase(); if(!isValidFlightNumber(flight)) { window.mostrarToast('Formato de vuelo inválido (Ej. IB3155)', 'warning'); return; } window.cerrarModal('sellModal'); window.mostrarInteraccionCentral('📢', '¡Publicado!', 'Tu anuncio está online en el marketplace'); setTimeout(() => { window.mostrarPantalla('search'); }, 2000); }
+    window.cancelarSolicitud = function(id, btn) { if(confirm("¿Estás seguro de que quieres cancelar esta solicitud y liberar el Escrow?")) { const card = btn.closest('.transition-card'); card.style.transition = 'opacity 0.3s ease, transform 0.3s ease'; card.style.opacity = '0'; card.style.transform = 'scale(0.95)'; setTimeout(() => { window.solicitudesStorage = window.solicitudesStorage.filter(s => s.id !== id); localStorage.setItem('skyspace_sol_v16', JSON.stringify(window.solicitudesStorage)); window.renderizarSolicitudes(); window.mostrarInteraccionCentral('💸', 'Reembolso', 'Fondos devueltos a tu cuenta'); }, 300); } };
+    window.abrirModalDisputa = function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('disputeModal')).show(); };
+    window.abrirModalEmail = function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('editEmailModal')).show(); }
+    window.guardarEmail = function() { document.getElementById('displayEmail').textContent = document.getElementById('newEmailInput').value; window.cerrarModal('editEmailModal'); window.mostrarToast('Email actualizado correctamente', 'success'); }
+    window.abrirModalPassword = function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('editPasswordModal')).show(); }
+    window.guardarPassword = function() { window.cerrarModal('editPasswordModal'); window.mostrarToast('Contraseña actualizada de forma segura', 'success'); }
+    window.toggleIdioma = function(btn) { if(btn.textContent.includes('ES')) { btn.textContent = 'EN ▾'; document.getElementById('displayLanguage').textContent = 'Inglés (EN)'; window.mostrarToast('Idioma cambiado a Inglés', 'info'); } else { btn.textContent = 'ES ▾'; document.getElementById('displayLanguage').textContent = 'Español (ES)'; window.mostrarToast('Idioma cambiado a Español', 'info'); } }
+    window.abrirModalAñadirTarjeta = function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('addCardModal')).show(); }
+    window.confirmarAñadirTarjeta = function() { window.cerrarModal('addCardModal'); window.mostrarToast('Tarjeta añadida de forma segura', 'success'); }
+    window.retirarDinero = function() { document.querySelectorAll('.wallet-balance').forEach(el=>el.textContent = '0,00 €'); window.mostrarToast('Transferencia de fondos iniciada', 'success'); }
+    window.compartirPerfil = function() { window.mostrarToast('Enlace skyspace.app/justin copiado al portapapeles', 'info'); }
+    window.updateEstimator = function(val) { document.getElementById('est-flights').textContent = val; document.getElementById('est-earnings').textContent = `~${val * 45}€`; }
+
+    // Chat y Radar
+    window.abrirModalQR = function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('qrModal')).show(); }
+    window.abrirModalEncuentro = function() { bootstrap.Modal.getOrCreateInstance(document.getElementById('meetingModal')).show(); };
+    window.iniciarChatDesdePerfil = function() { const nombre = document.getElementById('modal-prof-name').textContent.replace(' ✔','').trim(); const avatarHtml = document.getElementById('modal-prof-avatar').innerHTML; window.cerrarModal('profileModal'); setTimeout(() => window.abrirChat(nombre, avatarHtml), 300); }
+    
+    window.actualizarPreviewsChat = function() {
+      const container = document.getElementById('chatListContainer'); if(!container) return; container.innerHTML = '';
+      const keys = Object.keys(window.chatsStorage).reverse();
+      for (let name of keys) {
+        const msgs = window.chatsStorage[name]; if (msgs.length === 0) continue;
+        const lastMsg = msgs[msgs.length - 1]; const avatarHtml = window.chatAvatars[name] || name.substring(0,2).toUpperCase(); const prefix = lastMsg.sender === 'me' ? 'Tú: ' : '';
+        container.insertAdjacentHTML('beforeend', `
+        <div class="chat-list-item" onclick="window.abrirChat('${name}')">
+          <div class="avatar-sm p-0 overflow-hidden border-0" style="position:relative;">${avatarHtml}<span style="position:absolute; bottom:-2px; right:-2px; width:12px; height:12px; background:var(--success); border:2px solid white; border-radius:50%; z-index:5;"></span></div>
+          <div class="flex-grow-1 ms-3"><div class="d-flex justify-content-between align-items-center"><h6 class="m-0 fw-bold text-dark">${name}</h6></div><p class="m-0 text-muted small text-truncate fw-bold" style="max-width: 200px;">${prefix}${lastMsg.text}</p></div>
+        </div>`);
+      }
+      if(keys.length === 0) container.innerHTML = `<div class="glass-card text-center p-4"><p class="text-white-50 mb-0">No tienes conversaciones activas.</p></div>`;
+    }
+
+    window.abrirChat = function(nombre, avatarHtmlParam = null) {
+      chatActivoID = nombre; const avatarHtml = avatarHtmlParam || window.chatAvatars[nombre] || nombre.substring(0,2).toUpperCase();
+      if(!window.chatAvatars[nombre]) { window.chatAvatars[nombre] = avatarHtml; localStorage.setItem('skyspace_ava_v16', JSON.stringify(window.chatAvatars)); }
+      
+      document.getElementById('mainHeader').classList.add('d-none'); document.getElementById('chatHeader').classList.remove('d-none'); document.getElementById('bottomNavBar').classList.add('d-none-force'); document.getElementById('chatInputArea').classList.remove('d-none'); document.getElementById('chatInputArea').classList.add('d-flex'); document.getElementById('chatHeaderName').textContent = nombre; document.getElementById('chatHeaderAvatar').innerHTML = avatarHtml;
+      
+      const btnConfirmar = document.getElementById('chatActionContainer'); const isAceptada = window.solicitudesStorage.some(s => s.nombre === nombre && s.estado === 'aceptada'); btnConfirmar.style.display = isAceptada ? 'block' : 'none';
+      if(!window.chatsStorage[chatActivoID]) { window.chatsStorage[chatActivoID] = [{ sender: 'them', text: `Hola, ¿En qué puedo ayudarte?` }]; }
+      
+      // Aseguramos de que cambiamos de pantalla al CHAT y refrescamos
+      window.mostrarPantalla('chat');
+      window.renderizarHistorialChat();
+    };
+    
+    window.renderizarHistorialChat = function() {
+      const h = document.getElementById('chatHistory'); h.innerHTML = '';
+      window.chatsStorage[chatActivoID].forEach(msg => { const b = document.createElement('div'); b.className = `chat-bubble ${msg.sender === 'me' ? 'sent' : 'received'}`; b.textContent = msg.text; h.appendChild(b); });
+      setTimeout(() => document.getElementById('main-container').scrollTo({ top: h.scrollHeight, behavior: 'smooth' }), 50);
+    }
+    
+    window.cerrarChat = function() {
+      document.getElementById('mainHeader').classList.remove('d-none'); document.getElementById('chatHeader').classList.add('d-none'); document.getElementById('bottomNavBar').classList.remove('d-none-force'); document.getElementById('chatInputArea').classList.add('d-none'); document.getElementById('chatInputArea').classList.remove('d-flex');
+      window.mostrarPantalla('messages'); chatActivoID = null;
+    };
+    
+    window.enviarMensajeChat = function() {
+      if(!chatActivoID) return; const input = document.getElementById('chatMessageInput'); const text = input.value.trim(); if(text === '') return;
+      window.chatsStorage[chatActivoID].push({ sender: 'me', text: text }); localStorage.setItem('skyspace_cha_v16', JSON.stringify(window.chatsStorage)); window.renderizarHistorialChat(); input.value = '';
+      const targetId = chatActivoID; setTimeout(() => { if(window.chatsStorage[targetId]) { window.chatsStorage[targetId].push({ sender: 'them', text: 'Entendido. Sigo la ruta.' }); localStorage.setItem('skyspace_cha_v16', JSON.stringify(window.chatsStorage)); if(chatActivoID === targetId) { window.renderizarHistorialChat(); } window.actualizarPreviewsChat(); } }, 1500);
+    };
+
+    // =====================================
+    // 4. INICIALIZACIÓN GLOBAL (DOM LOADED)
+    // =====================================
+    document.addEventListener('DOMContentLoaded', () => {
+        // Dark mode init
+        const dms = document.getElementById('darkModeSwitch');
+        if(dms) { dms.addEventListener('change', (e) => { if(e.target.checked) { document.body.classList.add('dark-mode'); window.mostrarToast('Modo Oscuro Activado', 'info'); } else { document.body.classList.remove('dark-mode'); window.mostrarToast('Modo Claro Activado', 'info'); } }); }
+
+        // Start Filters
+        const filterBox = document.getElementById('resultFilters');
+        if(filterBox) { filterBox.querySelectorAll('.tag-btn').forEach((button) => { button.addEventListener('click', function () { filtroActivo = this.dataset.filter; const contenedor = document.getElementById('resultFilters'); if(contenedor) contenedor.querySelectorAll('.tag-btn').forEach(btn => { btn.classList.toggle('active', btn.dataset.filter === filtroActivo); }); window.renderizarResultados(); }); }); }
+
+        // Timer de Boarding consolidado
+        let flightTime = 45 * 60 + 12; // 45m 12s
+        setInterval(() => {
+            flightTime--; if(flightTime < 0) flightTime = 0;
+            let m = Math.floor(flightTime / 60); let s = flightTime % 60;
+            let displayStr = `Boarding: 00:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            document.querySelectorAll('.live-countdown').forEach(cd => {
+                cd.textContent = displayStr;
+                if(flightTime < 1800) { cd.classList.add('blinking-red'); cd.style.color = 'var(--danger)'; const badge = document.getElementById('flightStatusBadge'); if(badge){ badge.innerHTML = '<span class="me-1">●</span>Embarcando'; badge.className = 'badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-1 mb-1'; } }
+            });
+        }, 1000);
+
+        // Price Pulsing
+        setInterval(() => {
+            if(document.getElementById('screen-results').classList.contains('active')) {
+                document.querySelectorAll('.live-price').forEach(el => {
+                    let currentStr = el.innerText.replace('€',''); let current = parseFloat(currentStr); if(isNaN(current)) return;
+                    let diff = (Math.random() > 0.5 ? 1 : -1); el.innerText = (current + diff) + '€';
+                    el.parentElement.classList.remove('price-pulsing'); void el.parentElement.offsetWidth; el.parentElement.classList.add('price-pulsing');
+                });
+            }
+        }, 30000);
+
+        // Arranque de pantallas
+        if(!localStorage.getItem('skyspace_onboarded_v16')) {
+           document.getElementById('onboardingOverlay').style.display = 'flex';
+        } else {
+           document.getElementById('onboardingOverlay').style.display = 'none';
+           window.mostrarPantalla('login'); 
+        }
+window.renderizarSolicitudes = function() {
+  const container = document.getElementById('solicitudesContainer');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const sols = window.solicitudesStorage || [];
+
+  if (!sols.length) {
+    container.innerHTML = `
+      <div class="glass-card text-center p-5">
+        <div style="font-size:2.5rem;margin-bottom:.75rem">📭</div>
+        <h5 class="fw-bold mb-1" style="color:var(--text-main)">Sin solicitudes aún</h5>
+        <p class="text-muted small mb-0">Cuando solicites espacio a otro pasajero aparecerá aquí.</p>
+      </div>`;
+    return;
+  }
+
+  const config = {
+    pendiente:  { color:'#f59e0b', bg:'#fffbeb', label:'⏳ Pendiente',  border:'#fde68a' },
+    aceptada:   { color:'#10b981', bg:'#ecfdf5', label:'✅ Aceptada',   border:'#6ee7b7' },
+    denegada:   { color:'#ef4444', bg:'#fef2f2', label:'❌ Denegada',   border:'#fca5a5' },
+    completada: { color:'#6366f1', bg:'#eef2ff', label:'🏁 Completada', border:'#a5b4fc' }
+  };
+
+  const steps = ['Solicitud enviada','Aceptada','Escrow activo','Encuentro','Completada'];
+  const stepIndex = { pendiente:0, aceptada:2, completada:4, denegada:-1 };
+
+  sols.slice().reverse().forEach(sol => {
+    const cfg = config[sol.estado] || config.pendiente;
+    const idx = stepIndex[sol.estado] ?? 0;
+    const ini = sol.nombre.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+
+    const timelineHtml = sol.estado !== 'denegada' ? `
+      <div style="margin:1rem 0 .75rem">
+        <div style="display:flex;justify-content:space-between;margin-bottom:.4rem">
+          ${steps.map((s,i) => `
+            <div style="text-align:center;flex:1">
+              <div style="width:22px;height:22px;border-radius:50%;margin:0 auto .3rem;
+                background:${i<=idx?cfg.color:'#e2e8f0'};
+                border:2px solid ${i<=idx?cfg.color:'#cbd5e1'};
+                display:flex;align-items:center;justify-content:center;
+                font-size:.6rem;color:${i<=idx?'white':'#94a3b8'};font-weight:800">
+                ${i<idx?'✓':i===idx?'●':''}
+              </div>
+              <div style="font-size:.55rem;color:${i<=idx?cfg.color:'#94a3b8'};font-weight:700;line-height:1.2">${s}</div>
+            </div>`).join('')}
+        </div>
+        <div style="height:3px;background:#e2e8f0;border-radius:2px;position:relative;margin-top:.25rem">
+          <div style="position:absolute;left:0;top:0;height:100%;border-radius:2px;
+            background:linear-gradient(90deg,${cfg.color},${cfg.border});
+            width:${Math.max(0,idx/(steps.length-1)*100)}%;transition:width .6s ease"></div>
+        </div>
+      </div>` : `<p style="color:#ef4444;font-size:.8rem;font-weight:700;margin:.75rem 0 .5rem">⚠️ El vendedor ya no tiene espacio disponible o canceló la operación.</p>`;
+
+    const actionHtml = sol.estado === 'aceptada' ? `
+      <div style="display:flex;gap:.5rem;margin-top:.75rem">
+        <button onclick="window.mostrarPantalla('messages')" 
+          style="flex:1;background:linear-gradient(135deg,#33c3ff,#1188ff);color:white;border:none;
+            border-radius:.75rem;padding:.6rem;font-weight:800;font-size:.82rem;cursor:pointer">
+          💬 Ir al chat
+        </button>
+        <button onclick="window.cancelarSolicitud(${sol.id}, this)"
+          style="flex:1;background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;
+            border-radius:.75rem;padding:.6rem;font-weight:700;font-size:.82rem;cursor:pointer">
+          Cancelar
+        </button>
+      </div>` 
+    : sol.estado === 'pendiente' ? `
+      <button onclick="window.cancelarSolicitud(${sol.id}, this)"
+        style="width:100%;background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;
+          border-radius:.75rem;padding:.55rem;font-weight:700;font-size:.82rem;cursor:pointer;margin-top:.6rem">
+        Cancelar solicitud
+      </button>`
+    : sol.estado === 'completada' ? `
+      <div style="margin-top:.75rem;text-align:center;color:#6366f1;font-weight:800;font-size:.82rem">
+        🏁 Transacción completada · Fondos liberados
+      </div>` : '';
+
+    const card = document.createElement('div');
+    card.className = 'transition-card glass-card p-3 mb-3';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#1188ff,#7c5cff);
+            display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:.8rem;flex-shrink:0">
+            ${ini}
+          </div>
+          <div>
+            <h6 style="margin:0;font-weight:800;color:var(--text-main);font-size:.95rem">${sol.nombre}</h6>
+            <small style="color:#64748b;font-size:.75rem">✈️ ${sol.vuelo} · ${sol.kilos} kg solicitados</small>
+          </div>
+        </div>
+        <div>
+          <span style="background:${cfg.bg};color:${cfg.color};border:1px solid ${cfg.border};
+            border-radius:999px;padding:.28rem .7rem;font-size:.72rem;font-weight:800;white-space:nowrap">
+            ${cfg.label}
+          </span>
+        </div>
+      </div>
+      <div style="font-size:.75rem;color:#94a3b8;margin-bottom:.25rem">🕐 ${sol.tiempo}</div>
+      ${timelineHtml}
+      ${actionHtml}
+    `;
+    container.appendChild(card);
+  });
+};
+        window.actualizarPreviewsChat();
+        window.renderizarSolicitudes();
+    });
+  </script>
+</body>
+</html>
